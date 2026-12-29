@@ -128,6 +128,13 @@ tbody tr:hover{background:#edf4f7}
 .refresh-btn:hover{background:var(--blue)}
 .refresh-btn:disabled{opacity:.6;cursor:wait}
 @media (max-width:600px){.refreshbar{align-items:stretch}.refresh-btn{width:100%;font-size:14px;min-height:42px}.refreshbar .status{font-size:11px}}
+
+.site-footer{margin-top:4px;padding:12px 14px;text-align:center;background:#fff;color:#53697a;border-top:2px solid var(--green);font-size:11px;font-weight:600;letter-spacing:.15px}
+@media (max-width:600px){.site-footer{padding:12px 8px;font-size:10px;line-height:1.5}}
+@media print{
+  .site-footer{position:fixed;left:0;right:0;bottom:0;margin:0;padding:7px 10px;background:#fff;border-top:1px solid #8093a2;font-size:9px;text-align:center}
+  body{padding-bottom:28px}
+}
 </style></head><body>
 <header><h1>PGVCL ZONAL OFFICE, BHAVNAGAR</h1><div class="subhead">Sub Division T&D • Circle / Division / Sub-Division MIS Dashboard</div><div class="creator">Created by: <b>R B Baraiya</b> | JE, Zonal Office, Bhavnagar</div></header>
 <main>
@@ -163,6 +170,7 @@ tbody tr:hover{background:#edf4f7}
 <section class="card"><h2>Feeder-wise T&D and FLZ Details</h2><div class="scroll feeder-scroll"><table><thead><tr><th rowspan="2">Sr No</th><th rowspan="2">Name of Feeder</th><th rowspan="2">Cat</th><th colspan="4">Mar'26</th><th colspan="4">Oct-25</th><th colspan="4">Oct-26</th><th colspan="2">Incr</th><th rowspan="2">Faulty</th><th rowspan="2">Lock</th><th rowspan="2">Zero</th><th rowspan="2">Total Cons.</th><th rowspan="2">Total FLZ</th><th rowspan="2">FLZ %</th></tr><tr><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Oct-25</th><th>Mar'26</th></tr></thead><tbody id="feederRows"><tr><td colspan="23" class="empty">Upload Excel to view feeder details</td></tr></tbody></table></div></section>
 <section class="card foot">Source mapping follows the uploaded workbook: monthly Sub-Division/category figures from <b>Data</b>; feeder sent/sold/MUS/T&D and Faulty/Lock/Zero/Total Consumers from <b>Feeder List</b>. Category comparisons use the workbook's Mar, Pre and Current columns, displayed as Mar'26, Oct-25 and the selected reporting month. Feeder List contains the three snapshot periods present in the source workbook (Mar'26, Oct-25 and Oct-26); these feeder-level period columns change when you upload a refreshed workbook. MUS values are displayed in the same units as the source sheet.</section>
 </main>
+<footer class="site-footer">Created by: <b>R B Baraiya</b> | JE, Zonal Office, Bhavnagar</footer>
 
 <script>
 // Offline XLSX reader: reads standard .xlsx ZIP/XML files directly in the browser.
