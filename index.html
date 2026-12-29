@@ -122,10 +122,16 @@ tbody tr:hover{background:#edf4f7}
   main { padding:6px !important; }
   .card { padding:8px !important; }
 }
-.creator{font-size:12px;color:#53697a;margin-top:5px;font-weight:600;letter-spacing:.15px}</style></head><body>
+.creator{font-size:12px;color:#53697a;margin-top:5px;font-weight:600;letter-spacing:.15px}
+.refreshbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.refresh-btn{appearance:none;border:0;border-radius:5px;background:var(--navy);color:#fff;font-weight:700;font-size:12px;padding:10px 16px;min-height:38px;cursor:pointer}
+.refresh-btn:hover{background:var(--blue)}
+.refresh-btn:disabled{opacity:.6;cursor:wait}
+@media (max-width:600px){.refreshbar{align-items:stretch}.refresh-btn{width:100%;font-size:14px;min-height:42px}.refreshbar .status{font-size:11px}}
+</style></head><body>
 <header><h1>PGVCL ZONAL OFFICE, BHAVNAGAR</h1><div class="subhead">Sub Division T&D • Circle / Division / Sub-Division MIS Dashboard</div><div class="creator">Created by: <b>R B Baraiya</b> | JE, Zonal Office, Bhavnagar</div></header>
 <main>
-<section class="card"><div id="loadstatus" class="status">Loading shared dashboard data...</div></section>
+<section class="card"><div class="refreshbar"><div id="loadstatus" class="status">Loading shared dashboard data...</div><button type="button" id="refreshBtn" class="refresh-btn">↻ Refresh Data</button></div></section>
 <section class="card controls">
 <div><label>Circle</label><select id="circle"><option value="">All Circles</option></select></div>
 <div><label>Division</label><select id="division"><option value="">All Divisions</option></select></div>
@@ -342,11 +348,13 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
 window.addEventListener('resize',()=>{clearTimeout(window.__pgvclResizeTimer);window.__pgvclResizeTimer=setTimeout(()=>{if(rows.length)render()},180)});
 $('circle').addEventListener('change',()=>{refreshDivision();render()});$('division').addEventListener('change',()=>{refreshSdn();render()});['sdn','month','year'].forEach(id=>$(id).addEventListener('change',render));
 async function loadSharedWorkbook(){
+ const btn=$('refreshBtn');
+ if(btn){btn.disabled=true;btn.textContent='Refreshing...';}
  $('loadstatus').textContent='Loading shared dashboard data...';
  try{
   const parts=[];
   for(let i=1;i<=7;i++){
-   const response=await fetch('./data/part'+String(i).padStart(2,'0')+'.txt?v=20261229',{cache:'no-store'});
+   const response=await fetch('./data/part'+String(i).padStart(2,'0')+'.txt?v='+Date.now(),{cache:'no-store'});
    if(!response.ok)throw new Error('Shared data part '+i+' is not available.');
    parts.push((await response.text()).trim());
   }
@@ -361,8 +369,10 @@ async function loadSharedWorkbook(){
    return row;
   });
   book={Sheets:{Data:{__rows:fullData},'Feeder List':{__rows:dataset['Feeder List']}}};
-  load(book);$('loadstatus').textContent='Shared workbook data loaded for all officers.';
+  load(book);$('loadstatus').textContent='Shared workbook data refreshed successfully for all officers.';
  }catch(err){$('loadstatus').textContent='Shared dashboard data could not load: '+err.message;}
+ finally{if(btn){btn.disabled=false;btn.textContent='↻ Refresh Data';}}
 }
+$('refreshBtn').addEventListener('click',loadSharedWorkbook);
 loadSharedWorkbook();
 </script></body></html>
