@@ -1,1 +1,20 @@
-{"api_tool_source":"files/search","results":[],"next_cursor":null,"warnings":["No search results were found. A zero-result search does not establish that the searched content lacks the answer: the query may not match indexed text, parsed text may be missing, or retrieval may have failed. Retry once with a simpler question-equivalent query or an alternate short query. If results remain empty or parsed text appears unavailable, use `files.read` to inspect page images, or use the container tool to extract, render, or otherwise process the file(s); first use `files.materialize` for any file that is not already present in the container."]}
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PGVCL Bhavnagar Zone T&amp;D Dashboard</title></head>
+<body style="font:16px Arial,sans-serif;padding:20px;color:#123b5d">
+<p>Loading PGVCL Dashboard…</p>
+<script>
+(async()=>{
+ try{
+  const response=await fetch('./dashboard.gz.b64');
+  if(!response.ok) throw new Error('Dashboard data file not found.');
+  const b64=(await response.text()).trim();
+  const binary=atob(b64);
+  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const source=await new Response(stream).text();
+  document.open();document.write(source);document.close();
+ }catch(e){document.body.innerHTML='<h2>Dashboard load error</h2><p>'+e.message+'</p><p>Try refreshing this page.</p>';}
+})();
+</script>
+</body></html>
