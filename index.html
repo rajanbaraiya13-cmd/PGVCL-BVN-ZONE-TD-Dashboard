@@ -1,20 +1,282 @@
-<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PGVCL Bhavnagar Zone T&amp;D Dashboard</title></head>
-<body style="font:16px Arial,sans-serif;padding:20px;color:#123b5d">
-<p>Loading PGVCL Dashboard…</p>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PGVCL Zonal T&D Dashboard</title>
+<style>
+:root{--navy:#123b5d;--blue:#176b9b;--green:#4d7c45;--bg:#f2f5f7;--line:#d4dde5;--muted:#5d6d7b;--ink:#20313f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Arial,system-ui,sans-serif}
+header{background:#fff;color:var(--navy);padding:16px max(14px,calc((100% - 1400px)/2));border-top:5px solid var(--green);border-bottom:1px solid #cbd5df;box-shadow:0 2px 5px #17344a0c}
+h1{font-size:20px;margin:0;font-weight:750;letter-spacing:.2px}
+.subhead{font-size:12px;color:#53697a;margin-top:4px}
+main{max-width:1400px;margin:auto;padding:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:5px;padding:13px;margin-bottom:12px;box-shadow:0 1px 3px #102e4a0a}
+.controls{display:grid;grid-template-columns:1.2fr 1.2fr 1.3fr .8fr .8fr;gap:9px}
+label{display:block;color:#53697a;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.45px;margin-bottom:5px}
+select,input{width:100%;padding:9px;border:1px solid #bdcbd6;border-radius:3px;background:#fff;color:var(--ink);min-width:0}
+select:focus,input:focus{outline:2px solid #9bc4db;outline-offset:1px}
+.upload{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.upload>div:first-child{flex:1;min-width:220px}
+.hint{font-size:10px;color:var(--muted);margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:4px;padding:11px}
+.kpi small{display:block;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase}
+.kpi b{display:block;color:var(--navy);font-size:22px;margin:3px 0}
+.kpi span{color:var(--muted);font-size:10px}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+h2{font-size:14px;color:var(--navy);margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid #e1e7ec}
+table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}
+th{background:#e8eef3;color:#29465c;text-align:center;font-size:10px;font-weight:700}
+td,th{padding:7px 8px;border:1px solid #d9e1e8;text-align:center;vertical-align:middle}
+td.num{text-align:center;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even){background:#f6f8fa}
+tbody tr:hover{background:#edf4f7}
+.scroll{overflow:auto;max-width:100%}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:#f5f8fa;border:1px solid var(--line);border-radius:4px;padding:9px}
+.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.stat b{display:block;font-size:20px;color:var(--navy)}
+.empty{text-align:center;padding:18px;color:var(--muted)}
+.status{font-size:11px;color:var(--muted)}
+.foot{font-size:10px;color:var(--muted);line-height:1.5}
+@media(max-width:800px){main{padding:9px}.controls{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}h1{font-size:17px}.kpi b{font-size:20px}}
+@media(max-width:390px){.controls{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><h1>PGVCL ZONAL OFFICE, BHAVNAGAR</h1><div class="subhead">Sub Division T&D • Circle / Division / Sub-Division MIS Dashboard</div></header>
+<main>
+<section class="card"><div id="loadstatus" class="status">Loading shared dashboard data...</div></section>
+<section class="card controls">
+<div><label>Circle</label><select id="circle"><option value="">All Circles</option></select></div>
+<div><label>Division</label><select id="division"><option value="">All Divisions</option></select></div>
+<div><label>Sub-Division</label><select id="sdn"><option value="">All Sub-Divisions</option></select></div>
+<div><label>Month</label><select id="month"></select></div>
+<div><label>Year</label><select id="year"></select></div>
+</section>
+<section class="kpis">
+<div class="kpi"><small>Current T&D</small><b id="tdNow">—</b><span>Selected month/year • Overall</span></div>
+<div class="kpi"><small>Feeders</small><b id="fdrCount">—</b><span>Feeder List</span></div>
+<div class="kpi"><small>Faulty</small><b id="faulty">—</b><span>Consumers</span></div>
+<div class="kpi"><small>Lock</small><b id="lock">—</b><span>Consumers</span></div>
+<div class="kpi"><small>Zero</small><b id="zero">—</b><span>Consumers</span></div>
+</section>
+<div class="two">
+<section class="card"><h2>Category-wise % T&D and MUS</h2><div class="scroll"><table><thead><tr><th rowspan="2">Category</th><th rowspan="2">Fdrs</th><th colspan="4">% T&D</th><th colspan="4">MUS (Units)</th></tr><tr><th>Mar'25</th><th>Oct-25</th><th id="curMonthHead">Oct-26</th><th>Incr</th><th>Mar'25</th><th>Oct-25</th><th id="curMusHead">Oct-26</th><th>Incr</th></tr></thead><tbody id="categoryRows"><tr><td colspan="10" class="empty">Upload Excel to view data</td></tr></tbody></table></div></section>
+<section class="card"><h2>Status of FLZ</h2><div class="statgrid"><div class="stat"><span>Faulty</span><b id="sFaulty">—</b></div><div class="stat"><span>Lock</span><b id="sLock">—</b></div><div class="stat"><span>Zero</span><b id="sZero">—</b></div></div>
+<h2 id="topMusTitle">High MUS Loss Feeders – Highest Loss First</h2><div class="scroll"><table><thead><tr><th>Rank</th><th>Feeder</th><th>Cat</th><th>MUS</th><th>T&D</th><th>FLZ %</th><th>Total Cons.</th><th>Total FLZ</th></tr></thead><tbody id="topRows"><tr><td colspan="8" class="empty">No data</td></tr></tbody></table></div></section>
+</div>
+<section class="card"><h2>Category-wise Highest MUS Loss (Units)</h2><div style="height:300px"><canvas id="musCategoryChart"></canvas></div><div class="hint" id="musCategoryInsight">Categories will be ranked by current-period MUS loss units for the selected Circle / Division / Sub-Division.</div></section>
+<div class="two">
+<section class="card"><h2 id="flzChartTitle">Top 5 FLZ</h2><div style="height:470px;min-height:470px"><canvas id="flzChart" style="width:100%;height:100%"></canvas></div><div class="hint" id="flzChartHint">Circle / Division પ્રમાણે Top 5 Sub-Divisions; Sub-Division પસંદ કરશો તો Top 5 Feeders.</div></section>
+<section class="card"><h2 id="flzRankTitle">Top 5 Combined FLZ</h2><div class="scroll"><table><thead><tr><th>Rank</th><th id="rankEntityHead">Sub-Division</th><th>Faulty</th><th>Lock</th><th>Zero</th><th>Total FLZ</th></tr></thead><tbody id="flzRankRows"><tr><td colspan="6" class="empty">Upload Excel to view rankings</td></tr></tbody></table></div><p class="hint" id="flzInsight">Rankings update with Circle, Division and Sub-Division filters.</p></section>
+</div>
+<div class="two">
+<section class="card"><h2>Top 5 – Highest Faulty</h2><div class="scroll"><table><thead><tr><th>Rank</th><th id="faultyEntityHead">Sub-Division</th><th>Faulty</th></tr></thead><tbody id="faultyRankRows"></tbody></table></div></section>
+<section class="card"><h2>Top 5 – Highest Lock & Zero</h2><div class="scroll"><table><thead><tr><th>Rank</th><th id="lockEntityHead">Sub-Division</th><th>Lock</th><th>Zero</th></tr></thead><tbody id="lockRankRows"></tbody></table></div></section>
+</div>
+<section class="card"><h2>Feeder-wise T&D and FLZ Details</h2><div class="scroll"><table><thead><tr><th rowspan="2">Sr No</th><th rowspan="2">Name of Feeder</th><th rowspan="2">Cat</th><th colspan="4">Mar'26</th><th colspan="4">Oct-25</th><th colspan="4">Oct-26</th><th colspan="2">Incr</th><th rowspan="2">Faulty</th><th rowspan="2">Lock</th><th rowspan="2">Zero</th><th rowspan="2">Total Cons.</th><th rowspan="2">Total FLZ</th><th rowspan="2">FLZ %</th></tr><tr><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Oct-25</th><th>Mar'26</th></tr></thead><tbody id="feederRows"><tr><td colspan="23" class="empty">Upload Excel to view feeder details</td></tr></tbody></table></div></section>
+<section class="card foot">Source mapping follows the uploaded workbook: monthly Sub-Division/category figures from <b>Data</b>; feeder sent/sold/MUS/T&D and Faulty/Lock/Zero/Total Consumers from <b>Feeder List</b>. Category comparisons use the workbook's Mar, Pre and Current columns, displayed as Mar'25, Oct-25 and the selected reporting month. Feeder List contains the three snapshot periods present in the source workbook (Mar'26, Oct-25 and Oct-26); these feeder-level period columns change when you upload a refreshed workbook. MUS values are displayed in the same units as the source sheet.</section>
+</main>
+
 <script>
-(async()=>{
+// Offline XLSX reader: reads standard .xlsx ZIP/XML files directly in the browser.
+const XLSX = {
+  read: async function(buffer) {
+    const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+    let eocd=-1;
+    for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--) {
+      if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+    }
+    if(eocd<0) throw new Error('Excel ZIP directory not found. Please use a valid .xlsx file.');
+    const count=view.getUint16(eocd+10,true), cdOffset=view.getUint32(eocd+16,true);
+    const files=new Map(); let p=cdOffset;
+    for(let i=0;i<count;i++){
+      if(view.getUint32(p,true)!==0x02014b50) throw new Error('Invalid Excel ZIP directory.');
+      const method=view.getUint16(p+10,true), csize=view.getUint32(p+20,true);
+      const nlen=view.getUint16(p+28,true), elen=view.getUint16(p+30,true), clen=view.getUint16(p+32,true);
+      const local=view.getUint32(p+42,true);
+      const name=new TextDecoder().decode(bytes.slice(p+46,p+46+nlen));
+      const ln=view.getUint16(local+26,true), le=view.getUint16(local+28,true);
+      const start=local+30+ln+le, comp=bytes.slice(start,start+csize);
+      files.set(name,{method,comp});
+      p+=46+nlen+elen+clen;
+    }
+    async function readText(path){
+      const f=files.get(path); if(!f) return null;
+      let raw=f.comp;
+      if(f.method===8){
+        if(typeof DecompressionStream==='undefined') throw new Error('Your Chrome version does not support offline Excel reading. Please update Chrome.');
+        const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        raw=new Uint8Array(await new Response(stream).arrayBuffer());
+      } else if(f.method!==0) throw new Error('Unsupported Excel compression method: '+f.method);
+      return new TextDecoder('utf-8').decode(raw);
+    }
+    const parse=x=>new DOMParser().parseFromString(x,'application/xml');
+    const relsXml=await readText('xl/_rels/workbook.xml.rels');
+    const wbXml=await readText('xl/workbook.xml');
+    if(!relsXml||!wbXml) throw new Error('Workbook structure not found. Please select the original .xlsx workbook.');
+    const relDoc=parse(relsXml), wbDoc=parse(wbXml);
+    const relMap={};
+    [...relDoc.getElementsByTagName('Relationship')].forEach(r=>relMap[r.getAttribute('Id')]=r.getAttribute('Target'));
+    let shared=[];
+    const sharedXml=await readText('xl/sharedStrings.xml');
+    if(sharedXml){
+      const sd=parse(sharedXml);
+      shared=[...sd.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''));
+    }
+    const sheets={};
+    const sheetNodes=[...wbDoc.getElementsByTagName('sheet')];
+    for(const sh of sheetNodes){
+      const name=sh.getAttribute('name'), rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+      let target=relMap[rid]||'';
+      target=target.replace(/^\/+/,''); if(!target.startsWith('xl/')) target='xl/'+target.replace(/^(\.\.\/)+/,'');
+      const xml=await readText(target); if(!xml) continue;
+      const doc=parse(xml), rows=[];
+      const colIndex=ref=>{let letters=ref.replace(/[0-9]/g,'').toUpperCase(),n=0;for(const ch of letters)n=n*26+ch.charCodeAt(0)-64;return n-1;};
+      for(const rowNode of [...doc.getElementsByTagName('row')]){
+        const arr=[];
+        for(const cell of [...rowNode.children]){
+          if(cell.localName!=='c') continue;
+          const idx=colIndex(cell.getAttribute('r')); const type=cell.getAttribute('t');
+          let val=null, v=cell.getElementsByTagName('v')[0];
+          if(type==='inlineStr') val=[...cell.getElementsByTagName('t')].map(t=>t.textContent).join('');
+          else if(v){val=v.textContent;if(type==='s')val=shared[Number(val)]??'';else if(type==='b')val=val==='1';else if(type!=='str'&&type!=='e'&&val!=='') {const n=Number(val);if(Number.isFinite(n))val=n;}}
+          arr[idx]=val;
+        }
+        rows[Number(rowNode.getAttribute('r'))-1]=arr;
+      }
+      sheets[name]={__rows:rows};
+    }
+    return {Sheets:sheets,SheetNames:Object.keys(sheets)};
+  },
+  utils:{sheet_to_json:function(sheet,opts){return sheet?.__rows||[];}}
+};
+</script>
+<script>
+const CIRCLE_NAMES={AMRC:'Amreli',BTDC:'Botad',BVNC:'Bhavnagar',SNRC:'Surendranagar'};
+const DIVISION_NAMES={'AMR 1':'Amreli 1','AMR 2':'Amreli 2','SKD':"S'kundla",'UNA':'Una','BTD':'Botad Dvn','GDH':'Gadhada','CITY 1':'BVN City 1','CITY 2':'BVN City 2','MAHUVA':'Mahuva','PALITANA':'Palitana','RURAL':'BVN Rural',"D'DHRA":"D'dhra",'LIMBDI':'Limbdi','SNR':"S'nagar Dvn"};
+const $=id=>document.getElementById(id), M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let rows=[],feeders=[],book,flzChart=null;
+const N=v=>{if(v===null||v===undefined||v===''||v==='-')return null;let n=Number(v);return Number.isFinite(n)?n:null};
+const F=(v,d=2)=>v===null||v===undefined?'—':Number(v).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function options(el,vals,first,labels={}){const old=el.value;el.innerHTML='';let a=document.createElement('option');a.value='';a.textContent=first;el.append(a);[...new Set(vals.filter(v=>v!==null&&v!==undefined&&v!==''))].sort((a,b)=>String(labels[a]||a).localeCompare(String(labels[b]||b),undefined,{numeric:true})).forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=labels[v]||v;el.append(o)});if([...el.options].some(o=>o.value===old))el.value=old}
+const groups=[['Overall',92],['Urban',4],['JGY',26],['AG',37],['Without Ag',109],['HT',48],['Ind',15],['GIDC',81],['SST',70]];
+function load(w){
+ if(!w.Sheets.Data||!w.Sheets['Feeder List'])throw Error('Data or Feeder List sheet missing');
+ let a=XLSX.utils.sheet_to_json(w.Sheets.Data,{header:1,raw:true,defval:null});
+ let lastCircle='',lastDivision='',lastSdn=''; rows=[];
+ a.slice(2).forEach(r=>{if(r[0])lastCircle=String(r[0]).trim();if(r[1])lastDivision=String(r[1]).trim();if(r[2])lastSdn=String(r[2]).trim();
+ if(['AMRC','BTDC','BVNC','SNRC'].includes(lastCircle)&&r[3]!=null&&r[131]!=null&&r[132]!=null&&!/TOTAL/i.test(lastCircle+' '+lastDivision+' '+lastSdn))
+ rows.push({circle:lastCircle,division:lastDivision,sdn:lastSdn,code:String(r[3]),month:Number(r[131]),year:Number(r[132]),r});});
+ let b=XLSX.utils.sheet_to_json(w.Sheets['Feeder List'],{header:1,raw:true,defval:null});
+ feeders=b.slice(1).filter(r=>r[5]).map(r=>({circle:r[0],division:r[1],sdn:r[2],code:String(r[3]),name:r[5],cat:r[6],sentMar:N(r[11]),soldMar:N(r[12]),musMar:N(r[13]),tdMar:N(r[14]),sentOct25:N(r[7]),soldOct25:N(r[8]),musOct25:N(r[9]),tdOct25:N(r[10]),sentOct26:N(r[15]),soldOct26:N(r[16]),musOct26:N(r[17]),tdOct26:N(r[18]),faulty:N(r[22])||0,lock:N(r[23])||0,zero:N(r[24])||0,total:N(r[25])||0}));
+ options($('month'),rows.map(x=>String(x.month).padStart(2,'0')),'Month');options($('year'),rows.map(x=>x.year),'Year');
+ let max=rows.reduce((p,x)=>x.year>p.year||x.year===p.year&&x.month>p.month?x:p,{year:0,month:0});$('month').value=String(max.month).padStart(2,'0');$('year').value=String(max.year);
+ options($('circle'),rows.map(x=>x.circle),'All Circles',CIRCLE_NAMES);
+ let zoneOption=document.createElement('option');zoneOption.value='__ZONE__';zoneOption.textContent='Bhavnagar Zone (All Circles)';$('circle').insertBefore(zoneOption,$('circle').options[1]||null);$('circle').value='__ZONE__';
+ refreshDivision();render();
+ $('loadstatus').textContent=`Loaded ${rows.length} monthly records and ${feeders.length} feeder rows`;
+}
+function matchesCircle(x,c){return !c||c==='__ZONE__'||x.circle===c}
+function refreshDivision(){let c=$('circle').value;options($('division'),rows.filter(x=>matchesCircle(x,c)).map(x=>x.division),'All Divisions',DIVISION_NAMES);refreshSdn()}
+function refreshSdn(){let c=$('circle').value,d=$('division').value;options($('sdn'),rows.filter(x=>matchesCircle(x,c)&&(!d||x.division===d)).map(x=>x.sdn),'All Sub-Divisions')}
+function filteredRows(){let c=$('circle').value,d=$('division').value,s=$('sdn').value,m=Number($('month').value),y=Number($('year').value);return rows.filter(x=>x.month===m&&x.year===y&&matchesCircle(x,c)&&(!d||x.division===d)&&(!s||x.sdn===s))}
+function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle').value,d=$('division').value,s=$('sdn').value;
+ const hierarchyRows=rows.filter(x=>x.month===Number($('month').value)&&x.year===Number($('year').value)&&matchesCircle(x,c)&&(!d||x.division===d));
+ const allowedCodes=new Set(hierarchyRows.map(x=>String(x.code)));
+ const hierarchyFeeders=feeders.filter(x=>matchesCircle(x,c)&&allowedCodes.has(String(x.code)));
+ let ff=hierarchyFeeders.filter(x=>!s||x.sdn===s);
+ let curMonth=M[Number($('month').value)-1]||'Current';$('curMonthHead').textContent=curMonth+'-'+String($('year').value).slice(-2);$('curMusHead').textContent=$('curMonthHead').textContent;
+ const sum=(col)=>selected.reduce((t,x)=>t+(N(x.r[col])||0),0);
+ let cat=groups.map(([name,start])=>{let preS=sum(start),preD=sum(start+1),marS=sum(start+3),marD=sum(start+4),curS=sum(start+6),curD=sum(start+7),count=sum(start+10);
+ let tMar=marS?(marS-marD)/marS*100:null,tPre=preS?(preS-preD)/preS*100:null,tCur=curS?(curS-curD)/curS*100:null;
+ return {name,count,tMar,tPre,tCur,tInc:tCur!==null&&tPre!==null?tCur-tPre:null,mMar:marS-marD,mPre:preS-preD,mCur:curS-curD,mInc:(curS-curD)-(preS-preD)}});
+ $('categoryRows').innerHTML=cat.map(x=>`<tr><td><b>${E(x.name)}</b></td><td class="num">${F(x.count,0)}</td><td class="num">${F(x.tMar)}%</td><td class="num">${F(x.tPre)}%</td><td class="num">${F(x.tCur)}%</td><td class="num">${F(x.tInc)}%</td><td class="num">${F(x.mMar)}</td><td class="num">${F(x.mPre)}</td><td class="num">${F(x.mCur)}</td><td class="num">${F(x.mInc)}</td></tr>`).join('');
+ let whole=cat[0];$('tdNow').textContent=whole&&whole.tCur!==null?F(whole.tCur)+'%':'—';
+ // Category MUS loss chart: rank by selected-period MUS loss units (Sent - Sold).
+ {
+   const cv=$('musCategoryChart'),ctx=cv.getContext('2d'),ranked=[...cat].sort((a,b)=>b.mCur-a.mCur);
+   const rect=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=Math.max(320,rect.width),H=300;
+   cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+   const left=115,right=52,top=12,bottom=16,plotW=W-left-right,rowH=(H-top-bottom)/Math.max(1,ranked.length);
+   const max=Math.max(1,...ranked.map(x=>Math.max(0,x.mCur)));
+   ctx.font='11px Arial';ctx.textBaseline='middle';
+   ranked.forEach((x,i)=>{const y=top+i*rowH+rowH/2;ctx.textAlign='right';ctx.fillStyle='#34495e';ctx.fillText(x.name,left-8,y);
+     const bw=Math.max(0,(x.mCur/max)*plotW);ctx.fillStyle=x.mCur<0?'#c65a54':'#287da8';ctx.fillRect(left,y-7,bw,14);
+     ctx.textAlign='left';ctx.fillStyle='#263b4e';ctx.fillText(F(x.mCur,2),left+bw+5,y);
+   });
+   $('musCategoryInsight').textContent=ranked.length?`Highest MUS loss: ${ranked[0].name} (${F(ranked[0].mCur,2)} units). Lowest: ${ranked[ranked.length-1].name} (${F(ranked[ranked.length-1].mCur,2)} units). Positive values indicate loss (Sent − Sold).`:'No category data available.';
+ }
+ let fault=ff.reduce((t,x)=>t+x.faulty,0),lock=ff.reduce((t,x)=>t+x.lock,0),zero=ff.reduce((t,x)=>t+x.zero,0);
+ $('fdrCount').textContent=ff.length.toLocaleString('en-IN');$('faulty').textContent=$('sFaulty').textContent=fault.toLocaleString('en-IN');$('lock').textContent=$('sLock').textContent=lock.toLocaleString('en-IN');$('zero').textContent=$('sZero').textContent=zero.toLocaleString('en-IN');
+ // Circle/Division: rank Sub-Divisions. Sub-Division selected: rank its Feeders.
+ const entityRows = s ? ff.map(x=>({label:x.name,faulty:x.faulty,lock:x.lock,zero:x.zero,total:x.faulty+x.lock+x.zero})) :
+ Object.values(hierarchyFeeders.reduce((acc,x)=>{const k=String(x.sdn||'Unknown');if(!acc[k])acc[k]={label:k,faulty:0,lock:0,zero:0,total:0};acc[k].faulty+=x.faulty;acc[k].lock+=x.lock;acc[k].zero+=x.zero;acc[k].total+=x.faulty+x.lock+x.zero;return acc;},{}));
+ const topBy=key=>[...entityRows].sort((a,b)=>(b[key]||0)-(a[key]||0)).slice(0,5);
+ const entityLabel=s?'Feeder':'Sub-Division';
+ $('flzChartTitle').textContent=`Top 5 ${entityLabel}s – Faulty / Lock / Zero`;
+ $('flzRankTitle').textContent=`Top 5 ${entityLabel}s – Combined FLZ`;
+ $('rankEntityHead').textContent=entityLabel;$('faultyEntityHead').textContent=entityLabel;$('lockEntityHead').textContent=entityLabel;
+ $('flzChartHint').textContent=s?`Top 5 feeders in ${s}.`:`Top 5 Sub-Divisions within ${d|| (c==='__ZONE__'?'Bhavnagar Zone':(CIRCLE_NAMES[c]||c||'all Circles'))}.`;
+ $('flzRankRows').innerHTML=topBy('total').map((x,i)=>`<tr><td>${i+1}</td><td><b>${E(x.label)}</b></td><td class="num">${F(x.faulty,0)}</td><td class="num">${F(x.lock,0)}</td><td class="num">${F(x.zero,0)}</td><td class="num"><b>${F(x.total,0)}</b></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No FLZ records</td></tr>';
+ $('faultyRankRows').innerHTML=topBy('faulty').map((x,i)=>`<tr><td>${i+1}</td><td>${E(x.label)}</td><td class="num">${F(x.faulty,0)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No data</td></tr>';
+ $('lockRankRows').innerHTML=topBy('lock').map((x,i)=>`<tr><td>${i+1}</td><td>${E(x.label)}</td><td class="num">${F(x.lock,0)}</td><td class="num">${F(x.zero,0)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No data</td></tr>';
+ {
+ const canvas=$('flzChart'),ctx=canvas.getContext('2d'),ch=topBy('total');
+ const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ const W=Math.max(320,rect.width),H=460,left=Math.min(145,Math.max(105,W*.30)),right=64,top=20,bottom=34;
+ canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,W,H);ctx.textBaseline='middle';
+ const max=Math.max(1,...ch.flatMap(x=>[x.faulty,x.lock,x.zero]));
+ const plotW=Math.max(80,W-left-right),groupH=(H-top-bottom)/Math.max(1,ch.length);
+ ch.forEach((x,i)=>{
+   const y=top+i*groupH;ctx.fillStyle='#263b4e';ctx.textAlign='right';ctx.font='bold 12px Arial';
+   ctx.fillText(String(x.label).slice(0,22),left-10,y+groupH/2);
+   const vals=[['Faulty',x.faulty,'#d65b55'],['Lock',x.lock,'#e2a33b'],['Zero',x.zero,'#3e8fc2']];
+   vals.forEach((v,j)=>{
+     const barH=Math.min(19,(groupH-12)/3),gap=4,yy=y+5+j*(barH+gap);
+     const barW=Math.max(0,(v[1]/max)*(plotW*.78));
+     ctx.fillStyle='#edf2f6';ctx.fillRect(left,yy,plotW*.78,barH);
+     ctx.fillStyle=v[2];ctx.fillRect(left,yy,Math.max(v[1]>0?2:0,barW),barH);
+     ctx.fillStyle='#263b4e';ctx.textAlign='left';ctx.font='bold 11px Arial';
+     const valueX=Math.min(left+barW+7,W-45);
+     ctx.fillText(v[1].toLocaleString('en-IN'),valueX,yy+barH/2);
+   });
+   if(i<ch.length-1){ctx.strokeStyle='#e4ebf1';ctx.beginPath();ctx.moveTo(8,y+groupH);ctx.lineTo(W-8,y+groupH);ctx.stroke();}
+ });
+ const legend=[['F = Faulty','#d65b55'],['L = Lock','#e2a33b'],['Z = Zero','#3e8fc2']];
+ ctx.textAlign='left';ctx.font='11px Arial';legend.forEach((v,i)=>{const x=left+i*112;ctx.fillStyle=v[1];ctx.fillRect(x,H-18,12,12);ctx.fillStyle='#526577';ctx.fillText(v[0],x+17,H-12);});
+}
+ const hf=topBy('faulty')[0],hl=topBy('lock')[0],hz=topBy('zero')[0];
+ $('flzInsight').textContent=entityRows.length?`Highest Faulty: ${hf?.label||'—'} (${F(hf?.faulty,0)}); Highest Lock: ${hl?.label||'—'} (${F(hl?.lock,0)}); Highest Zero: ${hz?.label||'—'} (${F(hz?.zero,0)}).`:'No FLZ data available.';
+
+ const topLimit = s ? 5 : (d ? 10 : (c ? 20 : 5));
+ const circleTitle=c==='__ZONE__'?'Bhavnagar Zone':(CIRCLE_NAMES[c]||c);
+ const topTitle = s ? `Top 5 High MUS Loss Feeders – ${s} (Highest Loss First)` : d ? `Top 10 High MUS Loss Feeders – ${DIVISION_NAMES[d]||d} (Highest Loss First)` : c ? `Top 20 High MUS Loss Feeders – ${circleTitle} (Highest Loss First)` : 'Top 5 High MUS Loss Feeders (Highest Loss First)';
+ $('topMusTitle').textContent=topTitle;
+ let top=[...ff].sort((a,b)=>(Number(b.musOct26)||0)-(Number(a.musOct26)||0)).slice(0,topLimit);
+ $('topRows').innerHTML=top.map((x,i)=>{let flz=x.faulty+x.lock+x.zero;return `<tr><td class="num"><b>${i+1}</b></td><td><b>${E(x.name)}</b></td><td>${E(x.cat)}</td><td class="num">${F(x.musOct26)}</td><td class="num">${F(x.tdOct26)}%</td><td class="num">${F(x.total?flz/x.total*100:null)}%</td><td class="num">${F(x.total,0)}</td><td class="num">${F(flz,0)}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No feeder records</td></tr>';
+ $('feederRows').innerHTML=ff.map((x,i)=>{let flz=x.faulty+x.lock+x.zero;return `<tr><td>${i+1}</td><td><b>${E(x.name)}</b></td><td>${E(x.cat)}</td><td class="num">${F(x.sentMar)}</td><td class="num">${F(x.soldMar)}</td><td class="num">${F(x.musMar)}</td><td class="num">${F(x.tdMar)}%</td><td class="num">${F(x.sentOct25)}</td><td class="num">${F(x.soldOct25)}</td><td class="num">${F(x.musOct25)}</td><td class="num">${F(x.tdOct25)}%</td><td class="num">${F(x.sentOct26)}</td><td class="num">${F(x.soldOct26)}</td><td class="num">${F(x.musOct26)}</td><td class="num">${F(x.tdOct26)}%</td><td class="num">${F(x.tdOct26!==null&&x.tdOct25!==null?x.tdOct26-x.tdOct25:null)}%</td><td class="num">${F(x.tdOct26!==null&&x.tdMar!==null?x.tdOct26-x.tdMar:null)}%</td><td class="num">${F(x.faulty,0)}</td><td class="num">${F(x.lock,0)}</td><td class="num">${F(x.zero,0)}</td><td class="num">${F(x.total,0)}</td><td class="num">${F(flz,0)}</td><td class="num">${F(x.total?flz/x.total*100:null)}%</td></tr>`}).join('')||'<tr><td colspan="23" class="empty">No feeder records for selected filter</td></tr>';
+}
+$('circle').addEventListener('change',()=>{refreshDivision();render()});$('division').addEventListener('change',()=>{refreshSdn();render()});['sdn','month','year'].forEach(id=>$(id).addEventListener('change',render));
+async function loadSharedWorkbook(){
+ $('loadstatus').textContent='Loading shared dashboard data...';
  try{
-  const response=await fetch('./dashboard.gz.b64');
-  if(!response.ok) throw new Error('Dashboard data file not found.');
-  const b64=(await response.text()).trim();
-  const binary=atob(b64);
+  const parts=[];
+  for(let i=1;i<=7;i++){
+   const response=await fetch('./data/part'+String(i).padStart(2,'0')+'.txt?v=20261229',{cache:'no-store'});
+   if(!response.ok)throw new Error('Shared data part '+i+' is not available.');
+   parts.push((await response.text()).trim());
+  }
+  const binary=atob(parts.join(''));
   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const source=await new Response(stream).text();
-  document.open();document.write(source);document.close();
- }catch(e){document.body.innerHTML='<h2>Dashboard load error</h2><p>'+e.message+'</p><p>Try refreshing this page.</p>';}
-})();
-</script>
-</body></html>
+  const dataset=JSON.parse(await new Response(stream).text());
+  const fullData=dataset.Data.map(compact=>{
+   if(!compact)return null;
+   const row=Array(133).fill(null);
+   dataset.cols.forEach((col,i)=>row[col]=compact[i]);
+   return row;
+  });
+  book={Sheets:{Data:{__rows:fullData},'Feeder List':{__rows:dataset['Feeder List']}}};
+  load(book);$('loadstatus').textContent='Shared workbook data loaded for all officers.';
+ }catch(err){$('loadstatus').textContent='Shared dashboard data could not load: '+err.message;}
+}
+loadSharedWorkbook();
+</script></body></html>
