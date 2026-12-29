@@ -256,16 +256,27 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
 }
 $('circle').addEventListener('change',()=>{refreshDivision();render()});$('division').addEventListener('change',()=>{refreshSdn();render()});['sdn','month','year'].forEach(id=>$(id).addEventListener('change',render));
 async function loadSharedWorkbook(){
- $('loadstatus').textContent='Loading shared Excel workbook...';
+ $('loadstatus').textContent='Loading shared dashboard data...';
  try{
-  const response=await fetch('./data.xlsx?v='+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw new Error('The shared Excel workbook data.xlsx has not been uploaded to the repository yet.');
-  book=await XLSX.read(await response.arrayBuffer(),{type:'array'});
-  load(book);
-  $('loadstatus').textContent='Shared workbook loaded for all officers.';
- }catch(err){
-  $('loadstatus').textContent='Shared workbook not available: '+err.message;
- }
+  const parts=[];
+  for(let i=1;i<=7;i++){
+   const response=await fetch('./data/part'+String(i).padStart(2,'0')+'.txt?v=20261229',{cache:'no-store'});
+   if(!response.ok)throw new Error('Shared data part '+i+' is not available.');
+   parts.push((await response.text()).trim());
+  }
+  const binary=atob(parts.join(''));
+  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const dataset=JSON.parse(await new Response(stream).text());
+  const fullData=dataset.Data.map(compact=>{
+   if(!compact)return null;
+   const row=Array(133).fill(null);
+   dataset.cols.forEach((col,i)=>row[col]=compact[i]);
+   return row;
+  });
+  book={Sheets:{Data:{__rows:fullData},'Feeder List':{__rows:dataset['Feeder List']}}};
+  load(book);$('loadstatus').textContent='Shared workbook data loaded for all officers.';
+ }catch(err){$('loadstatus').textContent='Shared dashboard data could not load: '+err.message;}
 }
 loadSharedWorkbook();
 </script></body></html>
