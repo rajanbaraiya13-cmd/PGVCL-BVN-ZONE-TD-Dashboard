@@ -281,7 +281,7 @@ const $=id=>document.getElementById(id), M=['Jan','Feb','Mar','Apr','May','Jun',
 const N=v=>{if(v===null||v===undefined||v===''||v==='-')return null;let n=Number(v);return Number.isFinite(n)?n:null};
 const F=(v,d=2)=>v===null||v===undefined?'—':Number(v).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function options(el,vals,first,labels={}){const old=el.value;el.innerHTML='';let a=document.createElement('option');a.value='';a.textContent=first;el.append(a);[...new Set(vals.filter(v=>v!==null&&v!==undefined&&v!==''))].sort((a,b)=>String(labels[a]||a).localeCompare(String(labels[b]||b),undefined,{numeric:true})).forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=labels[v]||v;el.append(o)});if([...el.options].some(o=>o.value===old))el.value=old}
+function options(el,vals,first,labels={}){const old=el.value;el.innerHTML='';let a=document.createElement('option');a.value='';a.textContent=first;el.append(a);[...new Set(vals.filter(v=>v!==null&&v!==undefined&&v!==''&&!/^total$/i.test(String(v).trim())))].sort((a,b)=>String(labels[a]||a).localeCompare(String(labels[b]||b),undefined,{numeric:true})).forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=labels[v]||v;el.append(o)});if([...el.options].some(o=>o.value===old))el.value=old}
 const groups=[['Overall',92],['Urban',4],['JGY',26],['AG',37],['Without Ag',109],['HT',48],['Ind',15],['GIDC',81],['SST',70]];
 function load(w){
  if(!w.Sheets.Data||!w.Sheets['Feeder List'])throw Error('Data or Feeder List sheet missing');
@@ -296,7 +296,7 @@ function load(w){
  let max=rows.reduce((p,x)=>x.year>p.year||x.year===p.year&&x.month>p.month?x:p,{year:0,month:0});$('month').value=String(max.month).padStart(2,'0');$('year').value=String(max.year);
  const latestLabel=`${M[max.month-1]||'Current'}'${String(max.year).slice(-2)}`;$('feederCurrentPeriodHead').textContent=latestLabel;
  options($('circle'),rows.map(x=>x.circle),'All Circles',CIRCLE_NAMES);
- let zoneOption=document.createElement('option');zoneOption.value='__ZONE__';zoneOption.textContent='Bhavnagar Zone (All Circles)';$('circle').insertBefore(zoneOption,$('circle').options[1]||null);$('circle').value='__ZONE__';
+ let zoneOption=document.createElement('option');zoneOption.value='__ZONE__';zoneOption.textContent='Bhavnagar Zone';$('circle').insertBefore(zoneOption,$('circle').options[1]||null);$('circle').value='__ZONE__';
  refreshDivision();render();
  $('loadstatus').textContent=`Loaded ${rows.length} monthly records and ${feeders.length} feeder rows`;
 }
