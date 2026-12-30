@@ -15,7 +15,7 @@ select:focus,input:focus{outline:2px solid #9bc4db;outline-offset:1px}
 .upload{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
 .upload>div:first-child{flex:1;min-width:220px}
 .hint{font-size:10px;color:var(--muted);margin-top:4px}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-bottom:12px}
 .kpi{background:#fff;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:4px;padding:11px}
 .kpi small{display:block;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase}
 .kpi b{display:block;color:var(--navy);font-size:22px;margin:3px 0}
@@ -177,6 +177,7 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 <section class="kpis">
 <div class="kpi"><small>Current T&D</small><b id="tdNow">—</b><span>Selected month/year • Overall</span></div>
 <div class="kpi"><small>Feeders</small><b id="fdrCount">—</b><span>Feeder List</span></div>
+<div class="kpi"><small>Total Consumers</small><b id="totalCons">—</b><span>All Consumers</span></div>
 <div class="kpi"><small>Faulty</small><b id="faulty">—</b><span>Consumers</span></div>
 <div class="kpi"><small>Lock</small><b id="lock">—</b><span>Consumers</span></div>
 <div class="kpi"><small>Zero</small><b id="zero">—</b><span>Consumers</span></div>
@@ -331,7 +332,7 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
    $('musCategoryInsight').textContent=ranked.length?`Highest MUS loss: ${ranked[0].name} (${F(ranked[0].mCur,2)} units). Lowest: ${ranked[ranked.length-1].name} (${F(ranked[ranked.length-1].mCur,2)} units). Positive values indicate loss (Sent − Sold).`:'No category data available.';
  }
  let fault=ff.reduce((t,x)=>t+x.faulty,0),lock=ff.reduce((t,x)=>t+x.lock,0),zero=ff.reduce((t,x)=>t+x.zero,0);
- $('fdrCount').textContent=ff.length.toLocaleString('en-IN');$('faulty').textContent=$('sFaulty').textContent=fault.toLocaleString('en-IN');$('lock').textContent=$('sLock').textContent=lock.toLocaleString('en-IN');$('zero').textContent=$('sZero').textContent=zero.toLocaleString('en-IN');
+ $('fdrCount').textContent=ff.length.toLocaleString('en-IN');$('totalCons').textContent=ff.reduce((t,x)=>t+(Number(x.total)||0),0).toLocaleString('en-IN');$('faulty').textContent=$('sFaulty').textContent=fault.toLocaleString('en-IN');$('lock').textContent=$('sLock').textContent=lock.toLocaleString('en-IN');$('zero').textContent=$('sZero').textContent=zero.toLocaleString('en-IN');
  // Circle/Division: rank Sub-Divisions. Sub-Division selected: rank its Feeders.
  const entityRows = s ? ff.map(x=>({label:x.name,faulty:x.faulty,lock:x.lock,zero:x.zero,total:x.faulty+x.lock+x.zero})) :
  Object.values(hierarchyFeeders.reduce((acc,x)=>{const k=String(x.sdn||'Unknown');if(!acc[k])acc[k]={label:k,faulty:0,lock:0,zero:0,total:0};acc[k].faulty+=x.faulty;acc[k].lock+=x.lock;acc[k].zero+=x.zero;acc[k].total+=x.faulty+x.lock+x.zero;return acc;},{}));
