@@ -3,7 +3,7 @@
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_pgvcl_icon"
-        android:label="PGVCL T&amp;D Dashboard"
+        android:label="PGVCL - Bhavnagar Zone T&amp;D"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
