@@ -135,6 +135,14 @@ body{padding-bottom:48px}@media (max-width:600px){.site-footer{padding:9px 7px c
   .site-footer{position:fixed;left:0;right:0;bottom:0;margin:0;padding:7px 10px;background:#fff;border-top:1px solid #8093a2;font-size:9px;text-align:center}
   body{padding-bottom:28px}
 }
+
+/* Use full card width for both charts; avoid the default 300px canvas width. */
+canvas{display:block;width:100%;height:100%;max-width:100%}
+.rank-details{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+.rank-mini{min-width:0;padding-top:10px;border-top:1px solid #dfe6eb}
+.rank-mini h3{font-size:12px;line-height:1.35;color:var(--navy);margin:0 0 7px}
+.rank-mini .scroll{width:100%;max-width:100%;overflow-x:auto}
+@media (max-width:600px){.rank-details{grid-template-columns:minmax(0,1fr)}.rank-mini{padding-top:8px}}
 </style></head><body>
 <header><h1>PGVCL ZONAL OFFICE, BHAVNAGAR</h1><div class="subhead">Sub Division T&D • Circle / Division / Sub-Division MIS Dashboard</div><div class="creator">Created by: <b>R B Baraiya</b> | JE, Zonal Office, Bhavnagar</div></header>
 <main>
@@ -161,11 +169,11 @@ body{padding-bottom:48px}@media (max-width:600px){.site-footer{padding:9px 7px c
 <section class="card"><h2>Category-wise Highest MUS Loss (Units)</h2><div style="height:300px"><canvas id="musCategoryChart"></canvas></div><div class="hint" id="musCategoryInsight">Categories will be ranked by current-period MUS loss units for the selected Circle / Division / Sub-Division.</div></section>
 <div class="two">
 <section class="card"><h2 id="flzChartTitle">Top 5 FLZ</h2><div style="height:470px;min-height:470px"><canvas id="flzChart" style="width:100%;height:100%"></canvas></div><div class="hint" id="flzChartHint">Circle / Division પ્રમાણે Top 5 Sub-Divisions; Sub-Division પસંદ કરશો તો Top 5 Feeders.</div></section>
-<section class="card"><h2 id="flzRankTitle">Top 5 Combined FLZ</h2><div class="scroll rank-scroll"><table><thead><tr><th>Rank</th><th id="rankEntityHead">Sub-Division</th><th>Faulty</th><th>Lock</th><th>Zero</th><th>Total FLZ</th></tr></thead><tbody id="flzRankRows"><tr><td colspan="6" class="empty">Upload Excel to view rankings</td></tr></tbody></table></div><p class="hint" id="flzInsight">Rankings update with Circle, Division and Sub-Division filters.</p></section>
-</div>
-<div class="two">
-<section class="card"><h2>Top 5 – Highest Faulty</h2><div class="scroll rank-scroll"><table><thead><tr><th>Rank</th><th id="faultyEntityHead">Sub-Division</th><th>Faulty</th></tr></thead><tbody id="faultyRankRows"></tbody></table></div></section>
-<section class="card"><h2>Top 5 – Highest Lock & Zero</h2><div class="scroll rank-scroll"><table><thead><tr><th>Rank</th><th id="lockEntityHead">Sub-Division</th><th>Lock</th><th>Zero</th></tr></thead><tbody id="lockRankRows"></tbody></table></div></section>
+<section class="card"><h2 id="flzRankTitle">Top 5 Combined FLZ</h2><div class="scroll rank-scroll"><table><thead><tr><th>Rank</th><th id="rankEntityHead">Sub-Division</th><th>Faulty</th><th>Lock</th><th>Zero</th><th>Total FLZ</th></tr></thead><tbody id="flzRankRows"><tr><td colspan="6" class="empty">Upload Excel to view rankings</td></tr></tbody></table></div><p class="hint" id="flzInsight">Rankings update with Circle, Division and Sub-Division filters.</p>
+<div class="rank-details">
+<div class="rank-mini"><h3>Top 5 – Highest Faulty</h3><div class="scroll rank-scroll"><table><thead><tr><th>Rank</th><th id="faultyEntityHead">Sub-Division</th><th>Faulty</th></tr></thead><tbody id="faultyRankRows"></tbody></table></div></div>
+<div class="rank-mini"><h3>Top 5 – Highest Lock &amp; Zero</h3><div class="scroll rank-scroll"><table><thead><tr><th>Rank</th><th id="lockEntityHead">Sub-Division</th><th>Lock</th><th>Zero</th></tr></thead><tbody id="lockRankRows"></tbody></table></div></div>
+</div></section>
 </div>
 <section class="card"><h2>Feeder-wise T&D and FLZ Details</h2><div class="scroll feeder-scroll"><table><thead><tr><th rowspan="2">Sr No</th><th rowspan="2">Name of Feeder</th><th rowspan="2">Cat</th><th colspan="4">Mar'26</th><th colspan="4">Oct-25</th><th colspan="4">Oct-26</th><th colspan="2">Incr</th><th rowspan="2">Faulty</th><th rowspan="2">Lock</th><th rowspan="2">Zero</th><th rowspan="2">Total Cons.</th><th rowspan="2">Total FLZ</th><th rowspan="2">FLZ %</th></tr><tr><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Oct-25</th><th>Mar'26</th></tr></thead><tbody id="feederRows"><tr><td colspan="23" class="empty">Upload Excel to view feeder details</td></tr></tbody></table></div></section>
 <section class="card foot">Source mapping follows the uploaded workbook: monthly Sub-Division/category figures from <b>Data</b>; feeder sent/sold/MUS/T&D and Faulty/Lock/Zero/Total Consumers from <b>Feeder List</b>. Category comparisons use the workbook's Mar, Pre and Current columns, displayed as Mar'26, Oct-25 and the selected reporting month. Feeder List contains the three snapshot periods present in the source workbook (Mar'26, Oct-25 and Oct-26); these feeder-level period columns change when you upload a refreshed workbook. MUS values are displayed in the same units as the source sheet.</section>
