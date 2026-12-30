@@ -325,9 +325,14 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
    const left=115,right=52,top=12,bottom=16,plotW=W-left-right,rowH=(H-top-bottom)/Math.max(1,ranked.length);
    const max=Math.max(1,...ranked.map(x=>Math.max(0,x.mCur)));
    ctx.font='11px Arial';ctx.textBaseline='middle';
-   ranked.forEach((x,i)=>{const y=top+i*rowH+rowH/2;ctx.textAlign='right';ctx.fillStyle='#34495e';ctx.fillText(x.name,left-8,y);
-     const bw=Math.max(0,(x.mCur/max)*plotW);ctx.fillStyle=x.mCur<0?'#c65a54':'#287da8';ctx.fillRect(left,y-7,bw,14);
-     ctx.textAlign='left';ctx.fillStyle='#263b4e';ctx.fillText(F(x.mCur,2),left+bw+5,y);
+   ranked.forEach((x,i)=>{const y=top+i*rowH+rowH/2;ctx.textAlign='right';ctx.fillStyle='#334155';ctx.fillText(x.name,left-8,y);
+     const bw=Math.max(0,(Math.abs(x.mCur)/max)*plotW);
+     ctx.fillStyle='#edf2f7';ctx.fillRect(left,y-7,plotW,14);
+     const grad=ctx.createLinearGradient(left,0,left+Math.max(1,bw),0);
+     if(x.mCur<0){grad.addColorStop(0,'#fb7185');grad.addColorStop(1,'#e11d48');}
+     else{grad.addColorStop(0,'#2dd4bf');grad.addColorStop(1,'#0f766e');}
+     ctx.fillStyle=grad;ctx.fillRect(left,y-7,bw,14);
+     ctx.textAlign='left';ctx.fillStyle='#1e293b';ctx.fillText(F(x.mCur,2),left+bw+5,y);
    });
    $('musCategoryInsight').textContent=ranked.length?`Highest MUS loss: ${ranked[0].name} (${F(ranked[0].mCur,2)} units). Lowest: ${ranked[ranked.length-1].name} (${F(ranked[ranked.length-1].mCur,2)} units). Positive values indicate loss (Sent − Sold).`:'No category data available.';
  }
@@ -356,19 +361,19 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
  ch.forEach((x,i)=>{
    const y=top+i*groupH;ctx.fillStyle='#263b4e';ctx.textAlign='right';ctx.font='bold 12px Arial';
    ctx.fillText(String(x.label).slice(0,22),left-10,y+groupH/2);
-   const vals=[['Faulty',x.faulty,'#d65b55'],['Lock',x.lock,'#e2a33b'],['Zero',x.zero,'#3e8fc2']];
+   const vals=[['Faulty',x.faulty,'#f97373','#dc4545'],['Lock',x.lock,'#fbbf24','#d97706'],['Zero',x.zero,'#818cf8','#4f46e5']];
    vals.forEach((v,j)=>{
      const barH=Math.min(19,(groupH-12)/3),gap=4,yy=y+5+j*(barH+gap);
      const barW=Math.max(0,(v[1]/max)*(plotW*.78));
      ctx.fillStyle='#edf2f6';ctx.fillRect(left,yy,plotW*.78,barH);
-     ctx.fillStyle=v[2];ctx.fillRect(left,yy,Math.max(v[1]>0?2:0,barW),barH);
+     const grad=ctx.createLinearGradient(left,0,left+Math.max(1,barW),0);grad.addColorStop(0,v[2]);grad.addColorStop(1,v[3]);ctx.fillStyle=grad;ctx.fillRect(left,yy,Math.max(v[1]>0?2:0,barW),barH);
      ctx.fillStyle='#263b4e';ctx.textAlign='left';ctx.font='bold 11px Arial';
      const valueX=Math.min(left+barW+7,W-45);
      ctx.fillText(v[1].toLocaleString('en-IN'),valueX,yy+barH/2);
    });
-   if(i<ch.length-1){ctx.strokeStyle='#e4ebf1';ctx.beginPath();ctx.moveTo(8,y+groupH);ctx.lineTo(W-8,y+groupH);ctx.stroke();}
+   if(i<ch.length-1){ctx.strokeStyle='#e2e8f0';ctx.beginPath();ctx.moveTo(8,y+groupH);ctx.lineTo(W-8,y+groupH);ctx.stroke();}
  });
- const legend=[['F = Faulty','#d65b55'],['L = Lock','#e2a33b'],['Z = Zero','#3e8fc2']];
+ const legend=[['F = Faulty','#f97373'],['L = Lock','#fbbf24'],['Z = Zero','#818cf8']];
  ctx.textAlign='left';ctx.font='11px Arial';legend.forEach((v,i)=>{const x=left+i*112;ctx.fillStyle=v[1];ctx.fillRect(x,H-18,12,12);ctx.fillStyle='#526577';ctx.fillText(v[0],x+17,H-12);});
 }
  const hf=topBy('faulty')[0],hl=topBy('lock')[0],hz=topBy('zero')[0];
