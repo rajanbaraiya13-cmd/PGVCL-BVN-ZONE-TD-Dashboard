@@ -60,9 +60,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pgvcl-android-${{ github.run_number }}
-          name: PGVCL Bhavnagar Dashboard Android v1.0.${{ github.run_number }}
+          name: PGVCL - Bhavnagar Zone T&D Android v1.0.${{ github.run_number }}
           body: |
-            PGVCL Bhavnagar Zone T&D Dashboard Android app.
+            PGVCL - Bhavnagar Zone T&D Android app.
             Install the APK on your Android phone. Internet access is required because the app loads the live dashboard website.
           files: output/PGVCL-Bhavnagar-Dashboard.apk
           make_latest: true
