@@ -1,0 +1,17 @@
+{
+  "name": "PGVCL Tech Hub - Bhavnagar Zone T&D",
+  "short_name": "Tech Hub",
+  "start_url": "/PGVCL-BVN-ZONE-TD-Dashboard/",
+  "scope": "/PGVCL-BVN-ZONE-TD-Dashboard/",
+  "display": "standalone",
+  "background_color": "#7DB6D6",
+  "theme_color": "#7DB6D6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

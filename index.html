@@ -1,4 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PGVCL Zonal T&D Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7DB6D6">
 <style>
 :root{--navy:#123b5d;--blue:#176b9b;--green:#4d7c45;--bg:#f2f5f7;--line:#d4dde5;--muted:#5d6d7b;--ink:#20313f}
 *{box-sizing:border-box}
@@ -154,12 +157,23 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 .admin-card a{color:var(--blue);text-decoration:underline}
 @media(max-width:600px){.admin-grid{grid-template-columns:minmax(0,1fr)}.admin-actions{align-items:stretch}.admin-actions .refresh-btn{width:100%}}
 </style></head><body>
-<header><div class="pgvcl-brand-title" style="display:flex;align-items:center;gap:14px;margin-bottom:8px"><svg viewBox="0 0 128 150" role="img" aria-label="PGVCL logo" style="width:64px;height:75px;flex:0 0 64px">
-<rect x="3" y="2" width="122" height="146" rx="30" fill="#fff"/>
-<path d="M40 22 C28 22 20 31 20 44 V83 C20 97 29 106 43 106 H57 V94 H74 C88 94 98 85 98 70 V43 C98 30 89 22 76 22 H64 V36 H51 V22 Z" fill="#CF1268"/>
-<path d="M25 48 L60 57 L53 42 L91 59 L68 61 L75 77 L29 61 Z" fill="#fff"/>
-<path d="M25 72 L60 81 L53 66 L91 83 L68 85 L75 101 L29 85 Z" fill="#fff"/>
-<text x="64" y="132" text-anchor="middle" fill="#CF1268" font-family="Arial,sans-serif" font-size="22" font-weight="bold">PGVCL</text>
+<header><div class="pgvcl-brand-title" style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><svg viewBox="0 0 512 512" role="img" aria-label="PGVCL logo" style="width:60px;height:60px;flex:0 0 60px">
+<rect width="512" height="512" rx="110" fill="#7DB6D6"/>
+<path d="M168 90 H344 C387 90 422 125 422 168 V344 C422 387 387 422 344 422 H168 C125 422 90 387 90 344 V168 C90 125 125 90 168 90 Z" fill="#fff"/>
+<g transform="translate(90 99) scale(.72 .65)" fill="#CF1268">
+<path d="M178 55 C133 55 112 79 112 124 V277 C112 322 137 348 180 348 H225 V327 H287 C330 327 357 301 357 258 V123 C357 82 334 55 291 55 H265 V83 H229 V55 Z"/>
+</g>
+<g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+<path d="M176 192 L265 215 L246 182 L337 222 L281 226 L302 259 L184 226 Z"/>
+<path d="M176 245 L265 268 L246 235 L337 275 L281 279 L302 312 L184 279 Z"/>
+</g>
+<g fill="none" stroke="#CF1268" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<path d="M110 410 V348 H142 C164 348 164 380 142 380 H110"/>
+<path d="M220 359 C210 346 195 343 182 349 C160 359 160 398 182 407 C198 414 217 405 220 389 V377 H194"/>
+<path d="M238 348 L260 410 L282 348"/>
+<path d="M345 359 C335 346 318 344 306 352 C286 365 289 399 308 407 C322 413 337 406 345 394"/>
+<path d="M365 348 V410 H398"/>
+</g>
 </svg><h1>PGVCL ZONAL OFFICE, BHAVNAGAR</h1></div><div class="subhead">Sub Division T&D • Circle / Division / Sub-Division MIS Dashboard</div><div class="creator">Created by: <b>R B Baraiya</b> | JE, Zonal Office, Bhavnagar</div></header>
 <main>
 <section class="card"><div class="refreshbar"><div id="loadstatus" class="status">Loading shared dashboard data...</div><button type="button" id="refreshBtn" class="refresh-btn">↻ Refresh Data</button></div></section>
