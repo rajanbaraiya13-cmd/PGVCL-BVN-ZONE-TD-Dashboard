@@ -349,8 +349,8 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
      const bw=Math.max(0,(Math.abs(x.mCur)/max)*plotW);
      ctx.fillStyle='#edf2f7';ctx.fillRect(left,y-7,plotW,14);
      const grad=ctx.createLinearGradient(left,0,left+Math.max(1,bw),0);
-     if(x.mCur<0){grad.addColorStop(0,'#fb7185');grad.addColorStop(1,'#e11d48');}
-     else{grad.addColorStop(0,'#2dd4bf');grad.addColorStop(1,'#0f766e');}
+     if(x.mCur<0){grad.addColorStop(0,'#9aafbf');grad.addColorStop(1,'#526f86');}
+     else{grad.addColorStop(0,'#4b83a4');grad.addColorStop(1,'#123b5d');}
      ctx.fillStyle=grad;ctx.fillRect(left,y-7,bw,14);
      ctx.textAlign='left';ctx.fillStyle='#1e293b';ctx.fillText(F(x.mCur,2),left+bw+5,y);
    });
@@ -381,7 +381,7 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
  ch.forEach((x,i)=>{
    const y=top+i*groupH;ctx.fillStyle='#263b4e';ctx.textAlign='right';ctx.font='bold 12px Arial';
    ctx.fillText(String(x.label).slice(0,22),left-10,y+groupH/2);
-   const vals=[['Faulty',x.faulty,'#f97373','#dc4545'],['Lock',x.lock,'#fbbf24','#d97706'],['Zero',x.zero,'#818cf8','#4f46e5']];
+   const vals=[['Faulty',x.faulty,'#8ca8bc','#385d78'],['Lock',x.lock,'#75a9c9','#176b9b'],['Zero',x.zero,'#91ad88','#4d7c45']];
    vals.forEach((v,j)=>{
      const barH=Math.min(19,(groupH-12)/3),gap=4,yy=y+5+j*(barH+gap);
      const barW=Math.max(0,(v[1]/max)*(plotW*.78));
@@ -393,7 +393,7 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
    });
    if(i<ch.length-1){ctx.strokeStyle='#e2e8f0';ctx.beginPath();ctx.moveTo(8,y+groupH);ctx.lineTo(W-8,y+groupH);ctx.stroke();}
  });
- const legend=[['F = Faulty','#f97373'],['L = Lock','#fbbf24'],['Z = Zero','#818cf8']];
+ const legend=[['F = Faulty','#385d78'],['L = Lock','#176b9b'],['Z = Zero','#4d7c45']];
  ctx.textAlign='left';ctx.font='11px Arial';legend.forEach((v,i)=>{const x=left+i*112;ctx.fillStyle=v[1];ctx.fillRect(x,H-18,12,12);ctx.fillStyle='#526577';ctx.fillText(v[0],x+17,H-12);});
 }
  const hf=topBy('faulty')[0],hl=topBy('lock')[0],hz=topBy('zero')[0];
