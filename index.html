@@ -130,6 +130,7 @@ tbody tr:hover{background:#edf4f7}
 .refresh-btn{appearance:none;border:0;border-radius:5px;background:var(--navy);color:#fff;font-weight:700;font-size:12px;padding:10px 16px;min-height:38px;cursor:pointer}
 .refresh-btn:hover{background:var(--blue)}
 .refresh-btn:disabled{opacity:.6;cursor:wait}
+.refresh-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.solar-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#176b9b;white-space:nowrap}@media(max-width:600px){.refresh-actions{width:100%}.refresh-actions .refresh-btn{flex:1}}
 @media (max-width:600px){.refreshbar{align-items:stretch}.refresh-btn{width:100%;font-size:14px;min-height:42px}.refreshbar .status{font-size:11px}}
 
 .site-footer{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));text-align:center;background:#fff;color:#123b5d;border-top:3px solid var(--green);box-shadow:0 -2px 8px #17344a18;font-size:11px;font-weight:700;letter-spacing:.15px}
@@ -176,7 +177,7 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 </g>
 </svg><h1>PGVCL ZONAL OFFICE, BHAVNAGAR</h1></div><div class="subhead">Sub Division T&D • Circle / Division / Sub-Division MIS Dashboard</div><div class="creator">Created by: <b>R B Baraiya</b> | JE, Zonal Office, Bhavnagar</div></header>
 <main>
-<section class="card"><div class="refreshbar"><div id="loadstatus" class="status">Loading shared dashboard data...</div><button type="button" id="refreshBtn" class="refresh-btn">↻ Refresh Data</button></div></section>
+<section class="card"><div class="refreshbar"><div id="loadstatus" class="status">Loading shared dashboard data...</div><div class="refresh-actions"><button type="button" id="refreshBtn" class="refresh-btn">↻ Refresh Data</button><a href="pm-sgy.html" class="refresh-btn solar-link">☀ Solar Pendency</a></div></div></section>
 <details class="card admin-card">
  <summary>Admin Data Update — Upload New Monthly Excel</summary>
  <div class="admin-instructions">Only the repository owner should use this panel. Create a GitHub Fine-grained access token limited to this repository with <b>Contents: Read and write</b>. The token is used only in this browser session and is not saved in the dashboard.</div>
