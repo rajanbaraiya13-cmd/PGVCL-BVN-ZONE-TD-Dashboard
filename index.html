@@ -314,10 +314,10 @@ function load(w){
  rows.push({circle:lastCircle,division:lastDivision,sdn:lastSdn,code:String(r[3]),month:Number(r[131]),year:Number(r[132]),r});});
  let b=XLSX.utils.sheet_to_json(w.Sheets['Feeder List'],{header:1,raw:true,defval:null});
  feeders=b.slice(1).filter(r=>r[5]).map(r=>({circle:r[0],division:r[1],sdn:r[2],code:String(r[3]),name:r[5],cat:r[6],sentMar:N(r[11]),soldMar:N(r[12]),musMar:N(r[13]),tdMar:N(r[14]),sentOct25:N(r[7]),soldOct25:N(r[8]),musOct25:N(r[9]),tdOct25:N(r[10]),sentOct26:N(r[15]),soldOct26:N(r[16]),musOct26:N(r[17]),tdOct26:N(r[18]),faulty:N(r[22])||0,lock:N(r[23])||0,zero:N(r[24])||0,total:N(r[25])||0}));
- options($('year'),rows.map(x=>x.year),'Year');
- let max=rows.reduce((p,x)=>x.year>p.year||x.year===p.year&&x.month>p.month?x:p,{year:0,month:0});
- $('year').value=String(max.year);refreshMonthsForYear(true);$('month').value=String(max.month).padStart(2,'0');
- const latestLabel=`${M[max.month-1]||'Current'}'${String(max.year).slice(-2)}`;$('feederCurrentPeriodHead').textContent=latestLabel;
+ options($('month'),['10'],'Month',{'10':'Oct'});options($('year'),['2026'],'Year');
+ $('month').value='10';$('year').value='2026';
+ $('month').disabled=true;$('year').disabled=true;
+ const latestLabel="Oct'26";$('feederCurrentPeriodHead').textContent=latestLabel;
  options($('circle'),rows.map(x=>x.circle),'All Circles',CIRCLE_NAMES);
  let zoneOption=document.createElement('option');zoneOption.value='__ZONE__';zoneOption.textContent='Bhavnagar Zone';$('circle').insertBefore(zoneOption,$('circle').options[1]||null);$('circle').value='__ZONE__';
  refreshDivision();render();
