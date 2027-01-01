@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b5d"><title>Feeder Bifurcation Status | PGVCL Bhavnagar Zone</title>
+<style>
+:root{--navy:#123b5d;--blue:#176b9b;--blue2:#4b83a4;--teal:#75a9c9;--green:#4d7c45;--ink:#1e293b;--muted:#64748b;--line:#dbe5ee;--bg:#f3f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;padding-bottom:26px}
+header{background:linear-gradient(120deg,#102f4a,#176b9b);color:#fff;padding:18px clamp(14px,3vw,36px);display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 3px 14px #0f29451c}
+.logo{width:58px;height:58px;background:#fff;border-radius:13px;display:grid;place-items:center;flex:0 0 58px}.logo svg{width:47px;height:47px}
+.header-copy{flex:1;min-width:220px}h1{margin:0;font-size:clamp(19px,2.5vw,27px)}header p{margin:4px 0 0;color:#dcebf5;font-size:13px}
+.report-date{border:1px solid #ffffff55;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
+main{max-width:1600px;margin:18px auto;padding:0 14px}.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+a.back{color:var(--blue);font-weight:700;text-decoration:none}a.back:hover{text-decoration:underline}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) minmax(180px,1.3fr) auto;gap:9px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:14px}
+select,input,button{font:inherit}select,input{width:100%;min-width:0;height:40px;padding:8px 10px;border:1px solid #cbd8e3;border-radius:7px;background:#fff;color:var(--ink)}
+button{border:0;border-radius:7px;background:var(--navy);color:#fff;font-weight:700;padding:9px 14px;cursor:pointer}button:hover{background:var(--blue)}button:disabled{opacity:.5;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 2px 6px #0f294507}
+.kpi .label{font-size:12px;color:var(--muted);font-weight:700}.kpi .value{font-size:clamp(22px,3vw,30px);color:var(--navy);font-weight:800;line-height:1.2;margin:7px 0 3px;font-variant-numeric:tabular-nums}.kpi .note{font-size:11px;color:#8090a0}
+.status{background:#e8f1f7;border:1px solid #cbdce9;color:#284d67;border-radius:9px;padding:10px 13px;margin-bottom:14px;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0;box-shadow:0 2px 6px #0f294507}
+.panel h2{margin:0 0 4px;color:var(--navy);font-size:16px}.sub{color:var(--muted);font-size:11px;margin-bottom:12px}
+.bars{display:flex;flex-direction:column;gap:10px}.bar-row{display:grid;grid-template-columns:minmax(110px,34%) 1fr 46px;gap:9px;align-items:center}.bar-label{font-size:12px;color:#334155;overflow-wrap:anywhere}.bar-track{height:12px;background:#edf3f7;border-radius:999px;overflow:hidden}.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#75a9c9,#176b9b)}.bar-fill.green{background:linear-gradient(90deg,#91ad88,#4d7c45)}.bar-value{text-align:right;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
+.table-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+thead th{position:sticky;top:0;z-index:2;background:#e9f1f7;color:#284d67;text-align:left;font-weight:800}th,td{padding:9px 10px;border-bottom:1px solid #e8eef3}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover{background:#f7fafc}.subname{font-weight:650;color:#234b67}
+.table-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.small{font-size:11px;color:var(--muted)}
+.admin{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.admin summary{cursor:pointer;font-weight:800;color:var(--navy)}.admin p{font-size:12px;color:#526779;max-width:1100px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}.admin-grid label{display:block;font-size:11px;font-weight:800;color:#526779;margin-bottom:5px}
+.admin-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hint{font-size:12px;color:#526779}.preview{background:#f1f6fa;border:1px solid #dbe5ee;padding:10px;border-radius:8px;font-size:12px;color:#31516a;margin:10px 0}
+footer{text-align:center;color:#718096;font-size:11px;padding:14px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters button{grid-column:span 2}.admin-grid{grid-template-columns:1fr}.report-date{margin-left:72px}}
+@media(max-width:420px){.filters{grid-template-columns:1fr}.filters button{grid-column:auto}.kpis{gap:8px}.kpi{padding:12px}.kpi .value{font-size:22px}}
+</style></head><body>
+<header><div class="logo"><svg viewBox="0 0 512 512" aria-label="PGVCL logo"><path d="M75 75H437V437H75Z" fill="#fff"/><path d="M178 55C133 55 112 79 112 124V277C112 322 137 348 180 348H225V327H287C330 327 357 301 357 258V123C357 82 334 55 291 55H265V83H229V55Z" fill="#CF1268"/><g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M176 192L265 215L246 182L337 222L281 226L302 259L184 226Z"/><path d="M176 245L265 268L246 235L337 275L281 279L302 312L184 279Z"/></g></svg></div><div class="header-copy"><h1>FEEDER BIFURCATION STATUS</h1><p>PGVCL • Bhavnagar Zone • Weekly Progress • Sub-Division-wise</p></div><div id="reportDate" class="report-date">Weekly report loading…</div></header>
+<main>
+<div class="topline"><a class="back" href="index.html">← Back to PGVCL T&amp;D Dashboard</a><span class="small">Bhavnagar Zone only • Amreli, Bhavnagar, Botad &amp; Surendranagar</span></div>
+<section class="filters">
+<select id="circle"><option value="">Bhavnagar Zone — All Circles</option></select><select id="division"><option value="">All Divisions</option></select><select id="subDivision"><option value="">All Sub-Divisions</option></select><select id="scheme"><option value="">All Schemes</option><option value="SKJY">SKJY</option><option value="SI">SI</option></select><input id="search" type="search" placeholder="Search division / sub-division"><button id="exportBtn" type="button">↓ Export CSV</button>
+</section>
+<section class="kpis">
+<div class="kpi"><div class="label">Total FB Proposals</div><div id="kTotal" class="value">—</div><div class="note">Feeder Bifurcation only • LIST sheet</div></div>
+<div class="kpi"><div class="label">Proposal Prepared</div><div id="kPrepared" class="value">—</div><div class="note">Prepared: Yes</div></div>
+<div class="kpi"><div class="label">Project Approved</div><div id="kApproved" class="value">—</div><div class="note">Proposal Approved: Yes</div></div>
+<div class="kpi"><div class="label">Work Order Issued</div><div id="kOrder" class="value">—</div><div class="note">Work order finalized: Yes</div></div>
+<div class="kpi"><div class="label">Work Completed</div><div id="kCompleted" class="value">—</div><div class="note">Work completion date available</div></div>
+<div class="kpi"><div class="label">Feeder Charged</div><div id="kCharged" class="value">—</div><div class="note">Charging date available</div></div>
+<div class="kpi"><div class="label">Proposed HT Line</div><div id="kKm" class="value">—</div><div class="note">Total proposed HT line</div></div>
+<div class="kpi"><div class="label">Proposed Expenditure</div><div id="kExpense" class="value">—</div><div class="note">₹ Lakh</div></div>
+</section>
+<div id="status" class="status">Loading Bhavnagar Zone weekly data…</div>
+<section class="grid">
+<div class="panel"><h2>Circle-wise FB Proposals</h2><div class="sub">Number of Feeder Bifurcation proposals</div><div id="circleBars" class="bars"></div></div>
+<div class="panel"><h2>Progress by Stage</h2><div class="sub">Proposal to charging stage counts</div><div id="stageBars" class="bars"></div></div>
+</section>
+<section class="panel" style="margin-bottom:14px"><div class="table-head"><h2>Division-wise Summary</h2><span id="divisionCount" class="small"></span></div><div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th class="num">FB</th><th class="num">Approved</th><th class="num">Work Order</th><th class="num">Completed</th><th class="num">Charged</th></tr></thead><tbody id="divisionRows"></tbody></table></div></section>
+<section class="panel"><div class="table-head"><h2>Sub-Division-wise Summary</h2><span id="subCount" class="small"></span></div><div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th>Sub-Division</th><th class="num">Total FB</th><th class="num">SKJY</th><th class="num">SI</th><th class="num">Prepared</th><th class="num">Approved</th><th class="num">Work Order</th><th class="num">In Progress</th><th class="num">Completed</th><th class="num">Charged</th><th class="num">HT Line (km)</th><th class="num">Expenditure (₹ Lakh)</th></tr></thead><tbody id="subRows"></tbody></table></div></section>
+<details class="admin"><summary>Weekly Excel Update — Feeder Bifurcation</summary>
+<p>દર અઠવાડિયે નવી <b>BVNZ FB Weekly.xlsx</b> file અહીં upload કરો. Excelના LIST sheetમાંથી માત્ર FB records અને Bhavnagar Zoneના ચાર circles લેવામાં આવશે. Dashboardમાં Circle → Division → Sub-Division પ્રમાણે aggregate data જ publish થશે. Feeder name/code અથવા વ્યક્તિગત વિગતો publish નહીં થાય.</p>
+<div class="admin-grid"><div><label for="weeklyExcel">Weekly Excel Workbook (.xlsx)</label><input id="weeklyExcel" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div><div><label for="weekDate">Weekly Report Date</label><input id="weekDate" type="date"></div><div><label for="githubToken">GitHub Fine-grained Token</label><input id="githubToken" type="password" autocomplete="off" placeholder="Enter token for this upload only"></div></div>
+<div class="admin-actions"><button type="button" id="previewBtn">Read &amp; Preview Excel</button><button type="button" id="publishBtn" disabled>Upload &amp; Publish Weekly Data</button><span id="updateStatus" class="hint">Choose the latest weekly workbook.</span></div>
+<div id="previewText" class="preview">No weekly Excel selected yet.</div>
+<p>GitHub token આ repository માટે Contents: Read and write permission ધરાવતું હોવું જોઈએ. Token કોઈને મોકલશો નહીં કે screenshotમાં ન બતાવશો; upload પછી તે clear થઈ જશે.</p>
+</details>
+</main><footer>Created by R B Baraiya | JE, Zonal Office, Bhavnagar • Feeder Bifurcation Status • Bhavnagar Zone</footer>
+<script>
+// Offline XLSX reader: reads standard .xlsx ZIP/XML files directly in the browser.
+const XLSX = {
+  read: async function(buffer) {
+    const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+    let eocd=-1;
+    for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--) {
+      if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+    }
+    if(eocd<0) throw new Error('Excel ZIP directory not found. Please use a valid .xlsx file.');
+    const count=view.getUint16(eocd+10,true), cdOffset=view.getUint32(eocd+16,true);
+    const files=new Map(); let p=cdOffset;
+    for(let i=0;i<count;i++){
+      if(view.getUint32(p,true)!==0x02014b50) throw new Error('Invalid Excel ZIP directory.');
+      const method=view.getUint16(p+10,true), csize=view.getUint32(p+20,true);
+      const nlen=view.getUint16(p+28,true), elen=view.getUint16(p+30,true), clen=view.getUint16(p+32,true);
+      const local=view.getUint32(p+42,true);
+      const name=new TextDecoder().decode(bytes.slice(p+46,p+46+nlen));
+      const ln=view.getUint16(local+26,true), le=view.getUint16(local+28,true);
+      const start=local+30+ln+le, comp=bytes.slice(start,start+csize);
+      files.set(name,{method,comp});
+      p+=46+nlen+elen+clen;
+    }
+    async function readText(path){
+      const f=files.get(path); if(!f) return null;
+      let raw=f.comp;
+      if(f.method===8){
+        if(typeof DecompressionStream==='undefined') throw new Error('Your Chrome version does not support offline Excel reading. Please update Chrome.');
+        const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        raw=new Uint8Array(await new Response(stream).arrayBuffer());
+      } else if(f.method!==0) throw new Error('Unsupported Excel compression method: '+f.method);
+      return new TextDecoder('utf-8').decode(raw);
+    }
+    const parse=x=>new DOMParser().parseFromString(x,'application/xml');
+    const relsXml=await readText('xl/_rels/workbook.xml.rels');
+    const wbXml=await readText('xl/workbook.xml');
+    if(!relsXml||!wbXml) throw new Error('Workbook structure not found. Please select the original .xlsx workbook.');
+    const relDoc=parse(relsXml), wbDoc=parse(wbXml);
+    const relMap={};
+    [...relDoc.getElementsByTagName('Relationship')].forEach(r=>relMap[r.getAttribute('Id')]=r.getAttribute('Target'));
+    let shared=[];
+    const sharedXml=await readText('xl/sharedStrings.xml');
+    if(sharedXml){
+      const sd=parse(sharedXml);
+      shared=[...sd.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''));
+    }
+    const sheets={};
+    const sheetNodes=[...wbDoc.getElementsByTagName('sheet')];
+    for(const sh of sheetNodes){
+      const name=sh.getAttribute('name'), rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+      let target=relMap[rid]||'';
+      target=target.replace(/^\/+/,''); if(!target.startsWith('xl/')) target='xl/'+target.replace(/^(\.\.\/)+/,'');
+      const xml=await readText(target); if(!xml) continue;
+      const doc=parse(xml), rows=[];
+      const colIndex=ref=>{let letters=ref.replace(/[0-9]/g,'').toUpperCase(),n=0;for(const ch of letters)n=n*26+ch.charCodeAt(0)-64;return n-1;};
+      for(const rowNode of [...doc.getElementsByTagName('row')]){
+        const arr=[];
+        for(const cell of [...rowNode.children]){
+          if(cell.localName!=='c') continue;
+          const idx=colIndex(cell.getAttribute('r')); const type=cell.getAttribute('t');
+          let val=null, v=cell.getElementsByTagName('v')[0];
+          if(type==='inlineStr') val=[...cell.getElementsByTagName('t')].map(t=>t.textContent).join('');
+          else if(v){val=v.textContent;if(type==='s')val=shared[Number(val)]??'';else if(type==='b')val=val==='1';else if(type!=='str'&&type!=='e'&&val!=='') {const n=Number(val);if(Number.isFinite(n))val=n;}}
+          arr[idx]=val;
+        }
+        rows[Number(rowNode.getAttribute('r'))-1]=arr;
+      }
+      sheets[name]={__rows:rows};
+    }
+    return {Sheets:sheets,SheetNames:Object.keys(sheets)};
+  },
+  utils:{sheet_to_json:function(sheet,opts){return sheet?.__rows||[];}}
+};
+</script><script>
+const DATA_PATH='data/feeder_bifurcation.json';
+const REPO='rajanbaraiya13-cmd/PGVCL-BVN-ZONE-TD-Dashboard';
+const ZONE_CIRCLES=['AMRELI','BHAVNAGAR','BOTAD','SURENDRANAGAR'];
+const CIRCLE_NAMES={AMRELI:'Amreli',BHAVNAGAR:'Bhavnagar',BOTAD:'Botad',SURENDRANAGAR:'Surendranagar'};
+const DIVISION_NAMES={'AMR-1':'Amreli-1','AMR-2':'Amreli-2','SKD':'Savarkundla','UNA':'Una','City-2':'Bhavnagar City-2','Mahuva':'Mahuva','Palitana':'Palitana','BOTAD':'Botad','GADHADA':'Gadhada','DHG':'Dhrangadhra','LBD':'Limbdi','SNR':'Surendranagar'};
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('en-IN');
+const dec=n=>Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,p,c)=>p+c.toUpperCase());
+let DATA=null,pendingPayload=null;
+function divisionLabel(v){return DIVISION_NAMES[v]||titleCase(v);}
+function subLabel(v){return titleCase(v);}
+function sums(rows){
+ const keys=['total','prepared','approved','workOrder','inProgress','completed','charged','htKm','expenditure','skjy','si'];
+ const out={};keys.forEach(k=>out[k]=rows.reduce((a,r)=>a+Number(r[{total:3,prepared:4,approved:5,workOrder:6,inProgress:7,completed:8,charged:9,htKm:10,expenditure:11,skjy:12,si:13}[k]]||0),0));
+ return out;
+}
+function selectedRows(){
+ const c=$('circle').value,d=$('division').value,s=$('subDivision').value,scheme=$('scheme').value,q=$('search').value.trim().toLowerCase();
+ return DATA.rows.filter(r=>(!c||r[0]===c)&&(!d||r[1]===d)&&(!s||r[2]===s)&&(!scheme||(scheme==='SKJY'?r[12]>0:scheme==='SI'?r[13]>0:true))&&(!q||[r[0],r[1],r[2]].join(' ').toLowerCase().includes(q)));
+}
+function options(el,values,label,formatter){
+ el.innerHTML='<option value="">'+esc(label)+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(formatter?formatter(v):v)+'</option>').join('');
+}
+function refreshFilters(){
+ const c=$('circle').value,oldD=$('division').value,oldS=$('subDivision').value;
+ const ds=[...new Set(DATA.rows.filter(r=>!c||r[0]===c).map(r=>r[1]))].sort();
+ options($('division'),ds,'All Divisions',divisionLabel);if(ds.includes(oldD))$('division').value=oldD;
+ const d=$('division').value,ss=[...new Set(DATA.rows.filter(r=>(!c||r[0]===c)&&(!d||r[1]===d)).map(r=>r[2]))].sort();
+ options($('subDivision'),ss,'All Sub-Divisions',subLabel);if(ss.includes(oldS))$('subDivision').value=oldS;
+}
+function bar(label,value,max,green){
+ const w=max?Math.max(value?1:0,value/max*100):0;
+ return '<div class="bar-row"><span class="bar-label">'+esc(label)+'</span><div class="bar-track"><div class="bar-fill '+(green?'green':'')+'" style="width:'+w.toFixed(1)+'%"></div></div><b class="bar-value">'+fmt(value)+'</b></div>';
+}
+function render(){
+ if(!DATA)return;
+ const rows=selectedRows(),a=sums(rows);
+ $('kTotal').textContent=fmt(a.total);$('kPrepared').textContent=fmt(a.prepared);$('kApproved').textContent=fmt(a.approved);$('kOrder').textContent=fmt(a.workOrder);
+ $('kCompleted').textContent=fmt(a.completed);$('kCharged').textContent=fmt(a.charged);$('kKm').textContent=dec(a.htKm)+' km';$('kExpense').textContent=dec(a.expenditure)+' Lakh';
+ const rd=new Date(DATA.reportDate+'T00:00:00');$('reportDate').textContent='Weekly report: '+rd.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+ $('status').textContent='Bhavnagar Zone only • '+fmt(a.total)+' FB proposals • '+rows.length+' Sub-Divisions • '+(DATA.sourceFile||'Weekly Excel')+' • Updated '+new Date(DATA.updatedAt).toLocaleString('en-IN');
+ const cm={};rows.forEach(r=>cm[r[0]]=(cm[r[0]]||0)+r[3]);const ce=Object.entries(cm).sort((x,y)=>y[1]-x[1]),mx=Math.max(1,...ce.map(x=>x[1]));
+ $('circleBars').innerHTML=ce.map(x=>bar(CIRCLE_NAMES[x[0]]||x[0],x[1],mx,false)).join('')||'<div class="empty">No data</div>';
+ const dm={};rows.forEach(r=>{let k=r[0]+'|'+r[1];if(!dm[k])dm[k]={circle:r[0],division:r[1],rows:[]};dm[k].rows.push(r);});
+ const divs=Object.values(dm).map(x=>({circle:x.circle,division:x.division,a:sums(x.rows)})).sort((x,y)=>x.circle.localeCompare(y.circle)||x.division.localeCompare(y.division));
+ $('divisionRows').innerHTML=divs.map(x=>'<tr><td>'+esc(CIRCLE_NAMES[x.circle])+'</td><td>'+esc(divisionLabel(x.division))+'</td><td class="num">'+fmt(x.a.total)+'</td><td class="num">'+fmt(x.a.approved)+'</td><td class="num">'+fmt(x.a.workOrder)+'</td><td class="num">'+fmt(x.a.completed)+'</td><td class="num">'+fmt(x.a.charged)+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">No data</td></tr>';
+ const sorted=[...rows].sort((x,y)=>y[3]-x[3]||x[0].localeCompare(y[0])||x[1].localeCompare(y[1])||x[2].localeCompare(y[2]));
+ $('subCount').textContent=sorted.length+' Sub-Division groups';
+ $('subRows').innerHTML=sorted.map(r=>'<tr><td>'+esc(CIRCLE_NAMES[r[0]])+'</td><td>'+esc(divisionLabel(r[1]))+'</td><td class="subname">'+esc(subLabel(r[2]))+'</td><td class="num"><b>'+fmt(r[3])+'</b></td><td class="num">'+fmt(r[12])+'</td><td class="num">'+fmt(r[13])+'</td><td class="num">'+fmt(r[4])+'</td><td class="num">'+fmt(r[5])+'</td><td class="num">'+fmt(r[6])+'</td><td class="num">'+fmt(r[7])+'</td><td class="num">'+fmt(r[8])+'</td><td class="num">'+fmt(r[9])+'</td><td class="num">'+dec(r[10])+'</td><td class="num">'+dec(r[11])+'</td></tr>').join('')||'<tr><td colspan="14" class="empty">No data</td></tr>';
+ const stages=[['Prepared',a.prepared],['Approved',a.approved],['Work Order',a.workOrder],['In Progress',a.inProgress],['Completed',a.completed],['Charged',a.charged]],sm=Math.max(1,...stages.map(x=>x[1]));
+ $('stageBars').innerHTML=stages.map(x=>bar(x[0],x[1],sm,true)).join('');
+}
+function exportCsv(){
+ const rows=selectedRows(),header=['Circle','Division','Sub-Division','Total FB','SKJY','SI','Proposal Prepared','Project Approved','Work Order','Work In Progress','Work Completed','Charged','HT Line KM','Expenditure Lakh'];
+ const quote=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+ const csv=[header,...rows.map(r=>[CIRCLE_NAMES[r[0]],divisionLabel(r[1]),subLabel(r[2]),...r.slice(3)])].map(r=>r.map(quote).join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Bhavnagar_Zone_Feeder_Bifurcation_SubDivision.csv';a.click();URL.revokeObjectURL(url);
+}
+async function loadData(){
+ try{const res=await fetch(DATA_PATH+'?v='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('Data file not available');DATA=await res.json();if(DATA.rows.some(r=>!ZONE_CIRCLES.includes(r[0])))throw new Error('Non-zone circle data found.');refreshFilters();render();}
+ catch(e){$('status').textContent='Data load failed: '+e.message;}
+}
+function normHeader(v){return String(v==null?'':v).trim().toLowerCase().replace(/\s+/g,' ');}
+function isYes(v){return String(v==null?'':v).trim().toUpperCase()==='YES';}
+function number(v){let n=Number(String(v==null?'0':v).replace(/,/g,''));return Number.isFinite(n)?n:0;}
+function hasDate(r,a,b,c){return number(r[a])>0&&number(r[b])>0&&number(r[c])>0;}
+async function parseWeeklyExcel(file){
+ if(!file||!file.name.toLowerCase().endsWith('.xlsx'))throw new Error('Please select the weekly .xlsx workbook.');
+ $('updateStatus').textContent='Reading WEEKLY Excel…';
+ const book=await XLSX.read(await file.arrayBuffer()),list=book.Sheets['LIST']?.__rows||[];
+ if(!list.length)throw new Error('Required LIST sheet not found.');
+ const zone=new Set(ZONE_CIRCLES),map=new Map();let accepted=0;
+ for(const r of list){
+  if(!r||String(r[1]||'').trim().toUpperCase()!=='FB')continue;
+  const circle=String(r[3]||'').trim().toUpperCase();if(!zone.has(circle))continue;
+  const division=String(r[4]||'').trim(),sub=String(r[5]||'').trim();if(!division||!sub)continue;
+  const scheme=String(r[2]||'').trim().toUpperCase(),key=[circle,division,sub].join('\u001f');
+  if(!map.has(key))map.set(key,{circle,division,sub,total:0,prepared:0,approved:0,workOrder:0,inProgress:0,completed:0,charged:0,htKm:0,expenditure:0,skjy:0,si:0});
+  const x=map.get(key);x.total++;accepted++;
+  x.prepared+=isYes(r[16])?1:0;x.approved+=isYes(r[26])?1:0;x.workOrder+=isYes(r[27])?1:0;x.inProgress+=isYes(r[28])?1:0;
+  x.completed+=hasDate(r,30,31,32)?1:0;x.charged+=hasDate(r,33,34,35)?1:0;
+  x.htKm+=number(r[24]);x.expenditure+=number(r[25]);x.skjy+=scheme==='SKJY'?1:0;x.si+=scheme==='SI'?1:0;
+ }
+ if(!accepted)throw new Error('No Bhavnagar Zone FB records found in LIST sheet.');
+ const reportDate=$('weekDate').value||new Date().toISOString().slice(0,10);
+ const rows=[...map.values()].map(x=>[x.circle,x.division,x.sub,x.total,x.prepared,x.approved,x.workOrder,x.inProgress,x.completed,x.charged,Number(x.htKm.toFixed(3)),Number(x.expenditure.toFixed(3)),x.skjy,x.si]).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[2].localeCompare(b[2]));
+ if(rows.reduce((a,r)=>a+r[3],0)!==accepted||rows.some(r=>!zone.has(r[0])))throw new Error('Zone-only aggregation validation failed.');
+ return {reportDate,updatedAt:new Date().toISOString(),sourceFile:file.name,zone:'Bhavnagar Zone',filter:'FB only',rows};
+}
+function previewExcel(){
+ $('publishBtn').disabled=true;pendingPayload=null;
+ try{
+  const file=$('weeklyExcel').files[0];parseWeeklyExcel(file).then(payload=>{
+   pendingPayload=payload;const total=payload.rows.reduce((a,r)=>a+r[3],0);
+   $('previewText').textContent='Report date: '+payload.reportDate+' • FB records: '+fmt(total)+' • Sub-Divisions: '+payload.rows.length+' • '+['AMRELI','BHAVNAGAR','BOTAD','SURENDRANAGAR'].map(c=>CIRCLE_NAMES[c]+': '+fmt(payload.rows.filter(r=>r[0]===c).reduce((a,r)=>a+r[3],0))).join(' | ');
+   $('updateStatus').textContent='Weekly Excel preview ready. Check the figures, then publish.';$('publishBtn').disabled=false;
+  }).catch(e=>{$('updateStatus').textContent='Excel read failed: '+e.message;});
+ }catch(e){$('updateStatus').textContent='Excel read failed: '+e.message;}
+}
+async function githubApi(path,token,options){
+ const res=await fetch('https://api.github.com/repos/'+REPO+path,{...options,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json',...(options.headers||{})}});
+ const raw=await res.text();let data={};try{data=raw?JSON.parse(raw):{};}catch(e){}
+ if(!res.ok)throw new Error(data.message||'GitHub API error '+res.status);return data;
+}
+async function publishWeeklyExcel(){
+ const btn=$('publishBtn'),token=$('githubToken').value.trim();btn.disabled=true;
+ try{
+  if(!pendingPayload)throw new Error('First read and preview the Excel.');
+  if(!token)throw new Error('Enter the GitHub Fine-grained Token.');
+  $('updateStatus').textContent='Publishing Bhavnagar Zone weekly summary…';
+  const blob=await githubApi('/git/blobs',token,{method:'POST',body:JSON.stringify({content:JSON.stringify(pendingPayload),encoding:'utf-8'})});
+  const ref=await githubApi('/git/ref/heads/main',token,{method:'GET'});
+  const parent=await githubApi('/git/commits/'+ref.object.sha,token,{method:'GET'});
+  const tree=await githubApi('/git/trees',token,{method:'POST',body:JSON.stringify({base_tree:parent.tree.sha,tree:[{path:DATA_PATH,mode:'100644',type:'blob',sha:blob.sha}]})});
+  const commit=await githubApi('/git/commits',token,{method:'POST',body:JSON.stringify({message:'Weekly feeder bifurcation update – '+pendingPayload.reportDate,tree:tree.sha,parents:[ref.object.sha]})});
+  await githubApi('/git/refs/heads/main',token,{method:'PATCH',body:JSON.stringify({sha:commit.sha,force:false})});
+  DATA=pendingPayload;pendingPayload=null;refreshFilters();render();
+  $('updateStatus').textContent='Weekly data published for all officers. Report date: '+DATA.reportDate;
+  $('githubToken').value='';$('weeklyExcel').value='';$('publishBtn').disabled=true;$('previewText').textContent='';
+ }catch(e){$('updateStatus').textContent='Publish failed: '+e.message;}
+ finally{$('githubToken').value='';btn.disabled=!pendingPayload;}
+}
+$('circle').addEventListener('change',()=>{refreshFilters();render();});
+$('division').addEventListener('change',()=>{refreshFilters();render();});
+$('subDivision').addEventListener('change',render);
+$('scheme').addEventListener('change',render);$('search').addEventListener('input',render);
+$('exportBtn').addEventListener('click',exportCsv);
+$('previewBtn').addEventListener('click',previewExcel);
+$('publishBtn').addEventListener('click',publishWeeklyExcel);
+const today=new Date();$('weekDate').value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+loadData();
+</script></body></html>
