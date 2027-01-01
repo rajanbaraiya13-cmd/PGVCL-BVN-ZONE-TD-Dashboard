@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b5d"><title>PM-SGY Pendency Dashboard | PGVCL Bhavnagar Zone</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b5d"><title>PMSG:MBY Dashboard | PGVCL Bhavnagar Zone</title>
 <style>
 :root{--navy:#123b5d;--blue:#176b9b;--blue2:#4b83a4;--teal:#75a9c9;--green:#4d7c45;--ink:#1e293b;--muted:#64748b;--line:#dbe5ee;--bg:#f3f7fb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;padding-bottom:34px}
@@ -34,7 +34,7 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters button{grid-column:span 2}.bar-row{grid-template-columns:minmax(95px,38%) 1fr 40px}.report-date{margin-left:72px}.admin-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.filters{grid-template-columns:1fr}.filters button{grid-column:auto}.kpis{gap:8px}.kpi{padding:12px}.kpi .value{font-size:22px}}
 </style></head><body>
-<header><div class="logo"><svg viewBox="0 0 512 512" aria-label="PGVCL logo"><path d="M75 75H437V437H75Z" fill="#fff"/><path d="M178 55C133 55 112 79 112 124V277C112 322 137 348 180 348H225V327H287C330 327 357 301 357 258V123C357 82 334 55 291 55H265V83H229V55Z" fill="#CF1268"/><g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M176 192L265 215L246 182L337 222L281 226L302 259L184 226Z"/><path d="M176 245L265 268L246 235L337 275L281 279L302 312L184 279Z"/></g></svg></div><div class="header-copy"><h1>PM-SGY PENDENCY DASHBOARD</h1><p>PGVCL • Bhavnagar Zone • PM Surya Ghar: Muft Bijli Yojana</p></div><div id="reportDate" class="report-date">Report date loading…</div></header>
+<header><div class="logo"><svg viewBox="0 0 512 512" aria-label="PGVCL logo"><path d="M75 75H437V437H75Z" fill="#fff"/><path d="M178 55C133 55 112 79 112 124V277C112 322 137 348 180 348H225V327H287C330 327 357 301 357 258V123C357 82 334 55 291 55H265V83H229V55Z" fill="#CF1268"/><g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M176 192L265 215L246 182L337 222L281 226L302 259L184 226Z"/><path d="M176 245L265 268L246 235L337 275L281 279L302 312L184 279Z"/></g></svg></div><div class="header-copy"><h1>PMSG:MBY DASHBOARD</h1><p>PGVCL • Bhavnagar Zone • PM Surya Ghar &amp; State Additional Subsidy</p></div><div id="reportDate" class="report-date">Report date loading…</div></header>
 <main>
 <div class="topline"><a class="back" href="index.html">← Back to PGVCL T&amp;D Dashboard</a><span class="small-note">Bhavnagar Zone only • Amreli, Bhavnagar, Botad &amp; Surendranagar</span></div>
 <section class="filters">
@@ -53,12 +53,35 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 </section>
 <section class="panel" style="margin-bottom:14px"><div class="table-head"><h2>Division-wise Pendency</h2><span id="divisionCount" class="small-note"></span></div><div class="table-wrap"><table><thead><tr><th>Division</th><th class="num">Total Pending</th><th class="num">More than 3 Days</th><th class="num">More than 6 Days</th><th class="num">Proposed Capacity (kW)</th></tr></thead><tbody id="divisionRows"></tbody></table></div></section>
 <section class="panel"><div class="table-head"><h2>Sub-Division-wise Pendency</h2><span id="subCount" class="small-note"></span></div><div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th>Sub-Division</th><th class="num">Total Pending</th><th class="num">More than 3 Days</th><th class="num">More than 6 Days</th><th class="num">Proposed Capacity (kW)</th></tr></thead><tbody id="subRows"></tbody></table></div></section>
+
+<section class="grid" id="stateSubsidySection">
+ <div class="panel">
+  <div class="table-head"><h2>State Subsidy Verification Pending</h2><span id="stateReportDate" class="small-note"></span></div>
+  <div class="kpi" style="margin-bottom:12px"><div class="label">Total State Subsidy Verification Pending</div><div id="stateSubsidyTotal" class="value">—</div><div class="note">Bhavnagar Zone • State Additional Subsidy</div></div>
+  <div class="sub">Circle-wise pending verification</div>
+  <div id="stateCircleBars" class="bars"><div class="empty">Loading state subsidy data…</div></div>
+ </div>
+ <div class="panel">
+  <div class="table-head"><h2>State Subsidy — Division-wise</h2><span id="stateDivisionCount" class="small-note"></span></div>
+  <div class="table-wrap"><table><thead><tr><th>Division</th><th class="num">Pending Verification</th></tr></thead><tbody id="stateDivisionRows"></tbody></table></div>
+ </div>
+</section>
+<section class="panel" id="stateSubDivisionPanel" style="margin-bottom:14px">
+ <div class="table-head"><h2>State Subsidy — Sub-Division-wise</h2><span id="stateSubCount" class="small-note"></span></div>
+ <div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th>Sub-Division</th><th class="num">Pending Verification</th></tr></thead><tbody id="stateSubRows"></tbody></table></div>
+</section>
 <details class="admin"><summary>Daily Excel Update — PM-SGY</summary>
 <p>દરરોજની નવી PM-SGY Excel અહીંથી પસંદ કરો. પહેલાં preview જુઓ, પછી GitHub Fine-grained Tokenથી publish કરો. માત્ર Bhavnagar Zoneના aggregate counts/capacity publish થશે; consumer name, number, mobile અથવા email publish નહીં થાય. Token આ browser sessionમાં જ વપરાય છે, સંગ્રહાતો નથી.</p>
 <div class="admin-grid"><div><label for="dailyExcel">Daily PM-SGY Excel Workbook (.xlsx)</label><input id="dailyExcel" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div><div><label for="dailyToken">GitHub Fine-grained Token</label><input id="dailyToken" type="password" autocomplete="off" placeholder="Paste your GitHub token here"></div></div>
 <div class="admin-actions"><button type="button" id="previewBtn">Read &amp; Preview Excel</button><button type="button" id="publishBtn" disabled>Upload &amp; Publish</button><span id="updateStatus" class="status">Choose today's Excel file to begin.</span></div>
-<div id="previewText" class="preview">No daily Excel selected yet.</div>
-<p>Token બનાવતી વખતે આ repository જ select કરો અને Contents permission Read and write આપો. Token કોઈને મોકલશો નહીં અને screenshotમાં ન બતાવશો. GitHub Pages update પછી બધા અધિકારીઓને નવો report દેખાશે.</p>
+<div id="previewText" class="preview">No daily PM-SGY Excel selected yet.</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<h3 style="color:var(--navy);margin:0 0 8px">State Additional Subsidy — Daily Excel Update</h3>
+<p>નવી State Additional Subsidy Verification Pending Excel અહીં પસંદ કરો. Circle, Division અને Sub-Division summaryમાંથી ફક્ત Bhavnagar Zoneના aggregate counts publish થશે. Customer name, application number, consumer number, mobile અથવા email publish નહીં થાય.</p>
+<div class="admin-grid"><div><label for="stateDailyExcel">State Additional Subsidy Excel Workbook (.xlsx)</label><input id="stateDailyExcel" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div><div><label>GitHub Token</label><div class="small-note">ઉપરનું એ જ GitHub Fine-grained Token અહીં પણ વાપરો (દરેક publish માટે ફરી દાખલ કરો).</div></div></div>
+<div class="admin-actions"><button type="button" id="previewStateBtn">Read &amp; Preview State Excel</button><button type="button" id="publishStateBtn" disabled>Upload State Subsidy</button><span id="stateUpdateStatus" class="status">Choose today's State Subsidy Excel file.</span></div>
+<div id="statePreviewText" class="preview">No State Additional Subsidy Excel selected yet.</div>
+<p>Token બનાવતી વખતે આ repository select કરો અને Contents permission Read and write આપો. Token કોઈને મોકલશો નહીં અને screenshotમાં ન બતાવશો. બંને reports એક જ PMSG:MBY dashboardમાં રહેશે.</p>
 </details>
 </main>
 <footer>Created by R B Baraiya | JE, Zonal Office, Bhavnagar • PM-SGY • Bhavnagar Zone only</footer>
@@ -139,8 +162,9 @@ const XLSX = {
 <script>
 const PG_REPO='rajanbaraiya13-cmd/PGVCL-BVN-ZONE-TD-Dashboard';
 const DATA_PATH='data/pm_sgy_aggregate.json';
+const STATE_DATA_PATH='data/state_subsidy_aggregate.json';
 const $=id=>document.getElementById(id);
-let DATA=null, pendingPayload=null;
+let DATA=null, STATE_DATA=null, pendingPayload=null, pendingStatePayload=null;
 const fmt=n=>Number(n||0).toLocaleString('en-IN');
 const cap=n=>Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -201,6 +225,7 @@ function render(){
  const sorted=[...rows].sort((x,y)=>y[3]-x[3]);
  $('subCount').textContent=sorted.length+' sub-divisions';
  $('subRows').innerHTML=sorted.map(r=>'<tr><td>'+esc(CIRCLE_LABEL[r[0]]||r[0])+'</td><td class="division-name">'+esc(divisionLabel(r[1]))+'</td><td class="subdivision-name">'+esc(subDivisionLabel(r[2]))+'</td><td class="num"><b>'+fmt(r[3])+'</b></td><td class="num">'+fmt(r[7]+r[8]+r[9]+r[10])+'</td><td class="num">'+fmt(r[10])+'</td><td class="num">'+cap(r[11])+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">No data</td></tr>';
+ renderStateSubsidy();
 }
 function refreshHierarchy(){
  const circle=$('circle').value,prevD=$('division').value,prevS=$('subDivision').value;
@@ -231,6 +256,40 @@ async function loadData(){
   refreshHierarchy();render();
   $('statusStrip').textContent+=' • Dashboard is ready.';
  }catch(e){$('statusStrip').textContent='Load failed: '+e.message;}
+}
+async function loadStateSubsidyData(){
+ try{
+  const response=await fetch(STATE_DATA_PATH+'?v='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('State Subsidy data file could not be loaded ('+response.status+').');
+  STATE_DATA=await response.json();
+  if(STATE_DATA.rows.some(r=>!CIRCLES.includes(r[0])))throw new Error('State Subsidy data contains a circle outside Bhavnagar Zone.');
+  renderStateSubsidy();
+ }catch(e){
+  $('stateSubsidyTotal').textContent='—';$('stateCircleBars').innerHTML='<div class="empty">'+esc(e.message)+'</div>';
+  $('stateDivisionRows').innerHTML='<tr><td colspan="2" class="empty">State Subsidy data unavailable</td></tr>';
+  $('stateSubRows').innerHTML='<tr><td colspan="4" class="empty">State Subsidy data unavailable</td></tr>';
+ }
+}
+function selectedStateRows(){
+ const c=$('circle').value,d=$('division').value,s=$('subDivision').value,q=$('search').value.trim().toLowerCase();
+ return (STATE_DATA?.rows||[]).filter(r=>(!c||r[0]===c)&&(!d||r[1]===d)&&(!s||r[2]===s)&&(!q||r[0].toLowerCase().includes(q)||r[1].toLowerCase().includes(q)||r[2].toLowerCase().includes(q)));
+}
+function renderStateSubsidy(){
+ if(!STATE_DATA)return;
+ const rows=selectedStateRows(),total=rows.reduce((n,r)=>n+Number(r[3]||0),0);
+ $('stateSubsidyTotal').textContent=fmt(total);
+ const report=new Date(STATE_DATA.reportDate+'T00:00:00');
+ $('stateReportDate').textContent='Report as on '+report.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+ const byCircle={};rows.forEach(r=>byCircle[r[0]]=(byCircle[r[0]]||0)+Number(r[3]||0));
+ const circles=Object.entries(byCircle).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...circles.map(x=>x[1]));
+ $('stateCircleBars').innerHTML=circles.map(x=>barHTML(CIRCLE_LABEL[x[0]]||x[0],x[1],max,false)).join('')||'<div class="empty">No data for selected filters</div>';
+ const divMap={};rows.forEach(r=>{const key=r[1];divMap[key]=(divMap[key]||0)+Number(r[3]||0);});
+ const divisions=Object.entries(divMap).sort((a,b)=>b[1]-a[1]);
+ $('stateDivisionCount').textContent=divisions.length+' divisions';
+ $('stateDivisionRows').innerHTML=divisions.map(x=>'<tr><td class="division-name">'+esc(divisionLabel(x[0]))+'</td><td class="num"><b>'+fmt(x[1])+'</b></td></tr>').join('')||'<tr><td colspan="2" class="empty">No data for selected filters</td></tr>';
+ const sorted=[...rows].sort((a,b)=>b[3]-a[3]);
+ $('stateSubCount').textContent=sorted.length+' sub-divisions with pending cases';
+ $('stateSubRows').innerHTML=sorted.map(r=>'<tr><td>'+esc(CIRCLE_LABEL[r[0]]||r[0])+'</td><td class="division-name">'+esc(divisionLabel(r[1]))+'</td><td class="subdivision-name">'+esc(subDivisionLabel(r[2]))+'</td><td class="num"><b>'+fmt(r[3])+'</b></td></tr>').join('')||'<tr><td colspan="4" class="empty">No data for selected filters</td></tr>';
 }
 function excelDateISO(serial){
  if(!Number.isFinite(Number(serial))||Number(serial)<20000)return '';
@@ -333,6 +392,78 @@ async function publishDailyExcel(){
  }catch(e){$('updateStatus').textContent='Publish failed: '+e.message;}
  finally{$('dailyToken').value='';btn.disabled=!pendingPayload;}
 }
+async function parseStateSubsidyWorkbook(file){
+ if(!file||!file.name.toLowerCase().endsWith('.xlsx'))throw new Error('Please choose the State Additional Subsidy .xlsx workbook.');
+ $('stateUpdateStatus').textContent='Reading State Subsidy Excel…';
+ const book=await XLSX.read(await file.arrayBuffer());
+ const circleRows=book.Sheets['Circle_Age wise meter pend']?.__rows||[];
+ const divisionRows=book.Sheets['Division_age wise meter pend']?.__rows||[];
+ const subRows=book.Sheets['Sub Division Wise_Age wise Mete']?.__rows||[];
+ if(!circleRows.length||!divisionRows.length||!subRows.length)throw new Error('Required Circle, Division and Sub-Division summary sheets were not found.');
+ function headerIndex(data,needed){
+  return data.findIndex(row=>needed.every(name=>row.some(cell=>normalizeHeader(cell)===name)));
+ }
+ const ci=headerIndex(circleRows,['circle','pending verification']);
+ const di=headerIndex(divisionRows,['circle','divison','pending verification'])>=0?headerIndex(divisionRows,['circle','divison','pending verification']):headerIndex(divisionRows,['circle','division','pending verification']);
+ const si=headerIndex(subRows,['circle','division','sub division','pending verification']);
+ if(ci<0||di<0||si<0)throw new Error('State Subsidy summary headings do not match the supplied Excel format.');
+ const allowed=new Set(CIRCLES),circleIndex=circleRows[ci].findIndex(v=>normalizeHeader(v)==='circle'),circleValueIndex=circleRows[ci].findIndex(v=>normalizeHeader(v)==='pending verification');
+ const circleTotals={};
+ for(let i=ci+1;i<circleRows.length;i++){
+  const row=circleRows[i]||[],c=String(row[circleIndex]||'').trim().toUpperCase();
+  if(allowed.has(c))circleTotals[c]=parseNumber(row[circleValueIndex]);
+ }
+ const subCircle=subRows[si].findIndex(v=>normalizeHeader(v)==='circle'),subDivision=subRows[si].findIndex(v=>normalizeHeader(v)==='division'),subName=subRows[si].findIndex(v=>normalizeHeader(v)==='sub division'),subValue=subRows[si].findIndex(v=>normalizeHeader(v)==='pending verification');
+ const map=new Map();
+ for(let i=si+1;i<subRows.length;i++){
+  const row=subRows[i]||[],circle=String(row[subCircle]||'').trim().toUpperCase(),division=String(row[subDivision]||'').trim(),sub=String(row[subName]||'').trim();
+  if(!allowed.has(circle)||!division||division==='*'||!sub||sub==='*')continue;
+  const key=[circle,division,sub].join('\u001f');
+  map.set(key,(map.get(key)||0)+parseNumber(row[subValue]));
+ }
+ const rows=[...map.entries()].map(([key,count])=>{const [circle,division,sub]=key.split('\u001f');return [circle,division,sub,count];}).filter(r=>r[3]>0).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||b[3]-a[3]);
+ if(!rows.length)throw new Error('No Bhavnagar Zone State Subsidy pending records found.');
+ const byCircle={};rows.forEach(r=>byCircle[r[0]]=(byCircle[r[0]]||0)+r[3]);
+ for(const c of CIRCLES){
+  if(Number(byCircle[c]||0)!==Number(circleTotals[c]||0))throw new Error((CIRCLE_LABEL[c]||c)+' total mismatch between Circle and Sub-Division sheets. Check the Excel before publishing.');
+ }
+ const total=rows.reduce((n,r)=>n+r[3],0);
+ const nameMatch=file.name.match(/(\d{2})[._-](\d{2})[._-](\d{4})/);
+ const reportDate=nameMatch?nameMatch[3]+'-'+nameMatch[2]+'-'+nameMatch[1]:new Date().toISOString().slice(0,10);
+ return {reportDate,updatedAt:new Date().toISOString(),zone:'Bhavnagar Zone',sourceFile:file.name,rows,total};
+}
+async function previewStateSubsidyExcel(){
+ $('publishStateBtn').disabled=true;pendingStatePayload=null;
+ try{
+  const payload=await parseStateSubsidyWorkbook($('stateDailyExcel').files[0]);
+  pendingStatePayload=payload;
+  const byCircle={};payload.rows.forEach(r=>byCircle[r[0]]=(byCircle[r[0]]||0)+r[3]);
+  $('statePreviewText').textContent='Report date: '+payload.reportDate+' • Total State Subsidy Pending: '+fmt(payload.total)+' • Sub-Divisions with pending cases: '+payload.rows.length+' • '+Object.entries(byCircle).map(([c,n])=>(CIRCLE_LABEL[c]||c)+': '+fmt(n)).join(' | ');
+  $('stateUpdateStatus').textContent='State Subsidy Excel read successfully. Check totals, then publish.';
+  $('publishStateBtn').disabled=false;
+ }catch(e){$('stateUpdateStatus').textContent='State Subsidy Excel read failed: '+e.message;$('statePreviewText').textContent='';}
+}
+async function publishStateSubsidyExcel(){
+ const btn=$('publishStateBtn'),token=$('dailyToken').value.trim();
+ btn.disabled=true;
+ try{
+  if(!pendingStatePayload)throw new Error('First click Read & Preview State Excel.');
+  if(!token)throw new Error('Enter the GitHub Fine-grained Token in the field above.');
+  $('stateUpdateStatus').textContent='Publishing Bhavnagar Zone State Subsidy aggregate data…';
+  const aggregateOnly=JSON.stringify(pendingStatePayload);
+  const blob=await githubApi('/git/blobs',token,{method:'POST',body:JSON.stringify({content:aggregateOnly,encoding:'utf-8'})});
+  const ref=await githubApi('/git/ref/heads/main',token,{method:'GET'});
+  const oldCommit=await githubApi('/git/commits/'+ref.object.sha,token,{method:'GET'});
+  const tree=await githubApi('/git/trees',token,{method:'POST',body:JSON.stringify({base_tree:oldCommit.tree.sha,tree:[{path:STATE_DATA_PATH,mode:'100644',type:'blob',sha:blob.sha}]})});
+  const date=pendingStatePayload.reportDate;
+  const commit=await githubApi('/git/commits',token,{method:'POST',body:JSON.stringify({message:'Daily State Subsidy aggregate update – '+date,tree:tree.sha,parents:[ref.object.sha]})});
+  await githubApi('/git/refs/heads/main',token,{method:'PATCH',body:JSON.stringify({sha:commit.sha,force:false})});
+  STATE_DATA=pendingStatePayload;pendingStatePayload=null;renderStateSubsidy();
+  $('stateUpdateStatus').textContent='Published for all officers. Report date: '+date+'. Dashboard data is updated.';
+  $('dailyToken').value='';$('stateDailyExcel').value='';$('publishStateBtn').disabled=true;$('statePreviewText').textContent='';
+ }catch(e){$('stateUpdateStatus').textContent='Publish failed: '+e.message;}
+ finally{$('dailyToken').value='';btn.disabled=!pendingStatePayload;}
+}
 $('circle').addEventListener('change',()=>{refreshHierarchy();render();});
 $('division').addEventListener('change',()=>{refreshHierarchy();render();});
 $('subDivision').addEventListener('change',render);
@@ -340,6 +471,8 @@ $('search').addEventListener('input',render);
 $('exportBtn').addEventListener('click',renderExport);
 $('previewBtn').addEventListener('click',previewDailyExcel);
 $('publishBtn').addEventListener('click',publishDailyExcel);
-loadData();
+$('previewStateBtn').addEventListener('click',previewStateSubsidyExcel);
+$('publishStateBtn').addEventListener('click',publishStateSubsidyExcel);
+loadData();loadStateSubsidyData();
 </script>
 </body></html>
