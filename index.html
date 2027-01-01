@@ -194,17 +194,18 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 <div><label>Month</label><select id="month"></select></div>
 <div><label>Year</label><select id="year"></select></div>
 </section>
+<div class="hint" id="selectedPeriodStatus">Select a month and year to view monthly T&amp;D data.</div>
 <section class="kpis">
 <div class="kpi"><small>Current T&D</small><b id="tdNow">—</b><span>Selected month/year • Overall</span></div>
-<div class="kpi"><small>Feeders</small><b id="fdrCount">—</b><span>Feeder List</span></div>
-<div class="kpi"><small>Total Consumers</small><b id="totalCons">—</b><span>All Consumers</span></div>
-<div class="kpi"><small>Faulty</small><b id="faulty">—</b><span>Consumers</span></div>
-<div class="kpi"><small>Lock</small><b id="lock">—</b><span>Consumers</span></div>
-<div class="kpi"><small>Zero</small><b id="zero">—</b><span>Consumers</span></div>
+<div class="kpi"><small>Feeders</small><b id="fdrCount">—</b><span>Selected month/year</span></div>
+<div class="kpi"><small>Total Consumers</small><b id="totalCons">—</b><span id="consumerSnapshotHint">Latest Feeder List snapshot</span></div>
+<div class="kpi"><small>Faulty</small><b id="faulty">—</b><span>Latest Feeder List snapshot</span></div>
+<div class="kpi"><small>Lock</small><b id="lock">—</b><span>Latest Feeder List snapshot</span></div>
+<div class="kpi"><small>Zero</small><b id="zero">—</b><span>Latest Feeder List snapshot</span></div>
 </section>
 <div class="two">
 <section class="card"><h2>Category-wise % T&D and MUS</h2><div class="scroll category-scroll"><table><thead><tr><th rowspan="2">Category</th><th rowspan="2">Fdrs</th><th colspan="4">% T&D</th><th colspan="4">MUS (Units)</th></tr><tr><th id="marMonthHead">Mar'26</th><th id="prevYearMonthHead">Oct-25</th><th id="curMonthHead">Oct-26</th><th>Incr</th><th>Mar'26</th><th>Oct-25</th><th id="curMusHead">Oct-26</th><th>Incr</th></tr></thead><tbody id="categoryRows"><tr><td colspan="10" class="empty">Upload Excel to view data</td></tr></tbody></table></div></section>
-<section class="card"><h2>Status of FLZ</h2><div class="statgrid"><div class="stat"><span>Faulty</span><b id="sFaulty">—</b></div><div class="stat"><span>Lock</span><b id="sLock">—</b></div><div class="stat"><span>Zero</span><b id="sZero">—</b></div></div>
+<section class="card"><h2>Status of FLZ <small id="flzSnapshotLabel" style="font-size:11px;font-weight:normal;color:#64748b"></small></h2><div class="statgrid"><div class="stat"><span>Faulty</span><b id="sFaulty">—</b></div><div class="stat"><span>Lock</span><b id="sLock">—</b></div><div class="stat"><span>Zero</span><b id="sZero">—</b></div></div>
 <h2 id="topMusTitle">High MUS Loss Feeders – Highest Loss First</h2><div class="scroll top-scroll"><table><thead><tr><th>Rank</th><th id="topDivisionHead">Division</th><th id="topSdnHead">Sub-Division</th><th>Name of Feeder</th><th>Cat</th><th>MUS</th><th>T&D</th><th>FLZ %</th><th>Total Cons.</th><th>Total FLZ</th></tr></thead><tbody id="topRows"><tr><td colspan="10" class="empty">No data</td></tr></tbody></table></div></section>
 </div>
 <section class="card"><h2>Category-wise Highest MUS Loss (Units)</h2><div style="height:300px"><canvas id="musCategoryChart"></canvas></div><div class="hint" id="musCategoryInsight">Categories will be ranked by current-period MUS loss units for the selected Circle / Division / Sub-Division.</div></section>
@@ -216,7 +217,7 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 <div class="rank-mini"><h3>Top 5 – Highest Lock &amp; Zero</h3><div class="scroll rank-scroll"><table><thead><tr><th>Rank</th><th id="lockEntityHead">Sub-Division</th><th>Lock</th><th>Zero</th></tr></thead><tbody id="lockRankRows"></tbody></table></div></div>
 </div></section>
 </div>
-<section class="card"><h2>Feeder-wise T&D and FLZ Details</h2><div class="scroll feeder-scroll"><table><thead><tr><th rowspan="2">Sr No</th><th id="feederDivisionHead" rowspan="2">Division</th><th id="feederSdnHead" rowspan="2">Sub-Division</th><th rowspan="2">Name of Feeder</th><th rowspan="2">Cat</th><th colspan="4">Mar'26</th><th colspan="4">Oct-25</th><th colspan="4" id="feederCurrentPeriodHead">Oct-26</th><th colspan="2">Incr</th><th rowspan="2">Faulty</th><th rowspan="2">Lock</th><th rowspan="2">Zero</th><th rowspan="2">Total Cons.</th><th rowspan="2">Total FLZ</th><th rowspan="2">FLZ %</th></tr><tr><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Oct-25</th><th>Mar'26</th></tr></thead><tbody id="feederRows"><tr><td colspan="25" class="empty">Upload Excel to view feeder details</td></tr></tbody></table></div></section>
+<section class="card"><h2>Feeder-wise T&D and FLZ Details <small style="font-size:11px;font-weight:normal;color:#64748b">• Fixed feeder snapshots: Mar-26 / Oct-25 / Oct-26</small></h2><div class="scroll feeder-scroll"><table><thead><tr><th rowspan="2">Sr No</th><th id="feederDivisionHead" rowspan="2">Division</th><th id="feederSdnHead" rowspan="2">Sub-Division</th><th rowspan="2">Name of Feeder</th><th rowspan="2">Cat</th><th colspan="4">Mar'26</th><th colspan="4">Oct-25</th><th colspan="4" id="feederCurrentPeriodHead">Oct-26</th><th colspan="2">Incr</th><th rowspan="2">Faulty</th><th rowspan="2">Lock</th><th rowspan="2">Zero</th><th rowspan="2">Total Cons.</th><th rowspan="2">Total FLZ</th><th rowspan="2">FLZ %</th></tr><tr><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Sent</th><th>Sold</th><th>MUS</th><th>T&D</th><th>Oct-25</th><th>Mar'26</th></tr></thead><tbody id="feederRows"><tr><td colspan="25" class="empty">Upload Excel to view feeder details</td></tr></tbody></table></div></section>
 <section class="card foot">Source mapping follows the uploaded workbook: monthly Sub-Division/category figures from <b>Data</b>; feeder sent/sold/MUS/T&D and Faulty/Lock/Zero/Total Consumers from <b>Feeder List</b>. Category comparisons use the workbook's Mar, Pre and Current columns. The Pre column represents the same month in the previous year, and its heading updates automatically (for example, Oct-26 shows Oct-25). Feeder List contains the fixed snapshot periods present in the uploaded source workbook (Mar'26, Oct-25 and Oct-26); feeder-level period values remain those source snapshots. MUS values are displayed in the same units as the source sheet.</section>
 </main>
 <footer class="site-footer">Created by: <b>R B Baraiya</b> | JE, Zonal Office, Bhavnagar</footer>
@@ -313,8 +314,9 @@ function load(w){
  rows.push({circle:lastCircle,division:lastDivision,sdn:lastSdn,code:String(r[3]),month:Number(r[131]),year:Number(r[132]),r});});
  let b=XLSX.utils.sheet_to_json(w.Sheets['Feeder List'],{header:1,raw:true,defval:null});
  feeders=b.slice(1).filter(r=>r[5]).map(r=>({circle:r[0],division:r[1],sdn:r[2],code:String(r[3]),name:r[5],cat:r[6],sentMar:N(r[11]),soldMar:N(r[12]),musMar:N(r[13]),tdMar:N(r[14]),sentOct25:N(r[7]),soldOct25:N(r[8]),musOct25:N(r[9]),tdOct25:N(r[10]),sentOct26:N(r[15]),soldOct26:N(r[16]),musOct26:N(r[17]),tdOct26:N(r[18]),faulty:N(r[22])||0,lock:N(r[23])||0,zero:N(r[24])||0,total:N(r[25])||0}));
- options($('month'),rows.map(x=>String(x.month).padStart(2,'0')),'Month');options($('year'),rows.map(x=>x.year),'Year');
- let max=rows.reduce((p,x)=>x.year>p.year||x.year===p.year&&x.month>p.month?x:p,{year:0,month:0});$('month').value=String(max.month).padStart(2,'0');$('year').value=String(max.year);
+ options($('year'),rows.map(x=>x.year),'Year');
+ let max=rows.reduce((p,x)=>x.year>p.year||x.year===p.year&&x.month>p.month?x:p,{year:0,month:0});
+ $('year').value=String(max.year);refreshMonthsForYear(true);$('month').value=String(max.month).padStart(2,'0');
  const latestLabel=`${M[max.month-1]||'Current'}'${String(max.year).slice(-2)}`;$('feederCurrentPeriodHead').textContent=latestLabel;
  options($('circle'),rows.map(x=>x.circle),'All Circles',CIRCLE_NAMES);
  let zoneOption=document.createElement('option');zoneOption.value='__ZONE__';zoneOption.textContent='Bhavnagar Zone';$('circle').insertBefore(zoneOption,$('circle').options[1]||null);$('circle').value='__ZONE__';
@@ -325,12 +327,29 @@ function matchesCircle(x,c){return !c||c==='__ZONE__'||x.circle===c}
 function refreshDivision(){let c=$('circle').value;options($('division'),rows.filter(x=>matchesCircle(x,c)).map(x=>x.division),'All Divisions',DIVISION_NAMES);refreshSdn()}
 function refreshSdn(){let c=$('circle').value,d=$('division').value;options($('sdn'),rows.filter(x=>matchesCircle(x,c)&&(!d||x.division===d)).map(x=>x.sdn),'All Sub-Divisions')}
 function filteredRows(){let c=$('circle').value,d=$('division').value,s=$('sdn').value,m=Number($('month').value),y=Number($('year').value);return rows.filter(x=>x.month===m&&x.year===y&&matchesCircle(x,c)&&(!d||x.division===d)&&(!s||x.sdn===s))}
+function refreshMonthsForYear(resetIfMissing=false){
+ const y=Number($('year').value),available=[...new Set(rows.filter(x=>x.year===y).map(x=>x.month))].sort((a,b)=>a-b);
+ const previous=Number($('month').value);
+ options($('month'),available.map(m=>String(m).padStart(2,'0')),'Month');
+ if(!available.length){$('month').value='';return}
+ if(!resetIfMissing&&available.includes(previous))$('month').value=String(previous).padStart(2,'0');
+ else $('month').value=String(available[available.length-1]).padStart(2,'0');
+}
+function feederSnapshotFor(year,month){
+ const key=String(year)+'-'+String(month).padStart(2,'0');
+ const snapshots={'2025-10':{label:'Oct-25',mus:'musOct25',td:'tdOct25'},'2026-10':{label:'Oct-26',mus:'musOct26',td:'tdOct26'}};
+ return snapshots[key]||null;
+}
 function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle').value,d=$('division').value,s=$('sdn').value;
  const hierarchyRows=rows.filter(x=>x.month===Number($('month').value)&&x.year===Number($('year').value)&&matchesCircle(x,c)&&(!d||x.division===d));
  const allowedCodes=new Set(hierarchyRows.map(x=>String(x.code)));
  const hierarchyFeeders=feeders.filter(x=>matchesCircle(x,c)&&allowedCodes.has(String(x.code)));
  let ff=hierarchyFeeders.filter(x=>!s||x.sdn===s);
- let selectedMonth=Number($('month').value),selectedYear=Number($('year').value),curMonth=M[selectedMonth-1]||'Current';$('marMonthHead').textContent='Mar\''+String(selectedYear).slice(-2);$('curMonthHead').textContent=curMonth+'-'+String(selectedYear).slice(-2);$('curMusHead').textContent=$('curMonthHead').textContent;$('prevYearMonthHead').textContent=curMonth+'-'+String(selectedYear-1).slice(-2);
+ let selectedMonth=Number($('month').value),selectedYear=Number($('year').value),curMonth=M[selectedMonth-1]||'Current';
+ const selectedPeriodLabel=curMonth+'-'+String(selectedYear).slice(-2),snapshot=feederSnapshotFor(selectedYear,selectedMonth);
+ $('selectedPeriodStatus').textContent=selected.length?('Monthly T&D data: '+selectedPeriodLabel+' ('+selected.length.toLocaleString('en-IN')+' records). Feeder MUS snapshots are shown only where available.'):'No monthly records available for the selected month/year.';
+ $('marMonthHead').textContent="Mar'"+String(selectedYear).slice(-2);$('curMonthHead').textContent=selectedPeriodLabel;$('curMusHead').textContent=selectedPeriodLabel;$('prevYearMonthHead').textContent=curMonth+'-'+String(selectedYear-1).slice(-2);
+ const latestSnapshotLabel='Latest Feeder List snapshot: Oct-26';$('flzSnapshotLabel').textContent='• '+latestSnapshotLabel;$('consumerSnapshotHint').textContent=latestSnapshotLabel;
  const sum=(col)=>selected.reduce((t,x)=>t+(N(x.r[col])||0),0);
  let cat=groups.map(([name,start])=>{let preS=sum(start),preD=sum(start+1),marS=sum(start+3),marD=sum(start+4),curS=sum(start+6),curD=sum(start+7),count=sum(start+10);
  let tMar=marS?(marS-marD)/marS*100:null,tPre=preS?(preS-preD)/preS*100:null,tCur=curS?(curS-curD)/curS*100:null;
@@ -401,14 +420,18 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
 
  const topLimit = s ? 5 : (d ? 10 : (c ? 20 : 5));
  const circleTitle=c==='__ZONE__'?'Bhavnagar Zone':(CIRCLE_NAMES[c]||c);
- const topTitle = s ? `Top 5 High MUS Loss Feeders – ${s} (Highest Loss First)` : d ? `Top 10 High MUS Loss Feeders – ${DIVISION_NAMES[d]||d} (Highest Loss First)` : c ? `Top 20 High MUS Loss Feeders – ${circleTitle} (Highest Loss First)` : 'Top 5 High MUS Loss Feeders (Highest Loss First)';
- $('topMusTitle').textContent=topTitle;
- let top=[...ff].sort((a,b)=>(Number(b.musOct26)||0)-(Number(a.musOct26)||0)).slice(0,topLimit);
+ const topTitle = s ? `Top 5 High MUS Loss Feeders – ${s}` : d ? `Top 10 High MUS Loss Feeders – ${DIVISION_NAMES[d]||d}` : c ? `Top 20 High MUS Loss Feeders – ${circleTitle}` : 'Top 5 High MUS Loss Feeders';
+ $('topMusTitle').textContent=topTitle+' • '+(snapshot?snapshot.label:'No feeder snapshot for '+selectedPeriodLabel);
  const showDivision=!d&&!s,showSubDivision=!s;
  $('topDivisionHead').style.display=showDivision?'':'none';
  $('topSdnHead').style.display=showSubDivision?'':'none';
  const topColumnCount=8+(showDivision?1:0)+(showSubDivision?1:0);
- $('topRows').innerHTML=top.map((x,i)=>{let flz=x.faulty+x.lock+x.zero;let hierarchyCells=(showDivision?`<td>${E(DIVISION_NAMES[x.division]||x.division||'—')}</td>`:'')+(showSubDivision?`<td>${E(x.sdn||'—')}</td>`:'');return `<tr><td class="num"><b>${i+1}</b></td>${hierarchyCells}<td><b>${E(x.name)}</b></td><td>${E(x.cat)}</td><td class="num">${F(x.musOct26)}</td><td class="num">${F(x.tdOct26)}%</td><td class="num">${F(x.total?flz/x.total*100:null)}%</td><td class="num">${F(x.total,0)}</td><td class="num">${F(flz,0)}</td></tr>`}).join('')||`<tr><td colspan="${topColumnCount}" class="empty">No feeder records</td></tr>`;
+ if(!snapshot){
+   $('topRows').innerHTML=`<tr><td colspan="${topColumnCount}" class="empty">Feeder-level MUS/T&amp;D history is not available for ${selectedPeriodLabel}. This workbook contains feeder snapshots for Oct-25 and Oct-26 only. Category-wise monthly results above are based on the selected month.</td></tr>`;
+ }else{
+   let top=[...ff].sort((a,b)=>(Number(b[snapshot.mus])||0)-(Number(a[snapshot.mus])||0)).slice(0,topLimit);
+   $('topRows').innerHTML=top.map((x,i)=>{let flz=x.faulty+x.lock+x.zero;let hierarchyCells=(showDivision?`<td>${E(DIVISION_NAMES[x.division]||x.division||'—')}</td>`:'')+(showSubDivision?`<td>${E(x.sdn||'—')}</td>`:'');return `<tr><td class="num"><b>${i+1}</b></td>${hierarchyCells}<td><b>${E(x.name)}</b></td><td>${E(x.cat)}</td><td class="num">${F(x[snapshot.mus])}</td><td class="num">${F(x[snapshot.td])}%</td><td class="num">${F(x.total?flz/x.total*100:null)}%</td><td class="num">${F(x.total,0)}</td><td class="num">${F(flz,0)}</td></tr>`}).join('')||`<tr><td colspan="${topColumnCount}" class="empty">No feeder records for selected filter</td></tr>`;
+ }
  $('feederDivisionHead').style.display=showDivision?'':'none';
  $('feederSdnHead').style.display=showSubDivision?'':'none';
  const feederColumnCount=23+(showDivision?1:0)+(showSubDivision?1:0);
@@ -416,7 +439,9 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
 }
 
 window.addEventListener('resize',()=>{clearTimeout(window.__pgvclResizeTimer);window.__pgvclResizeTimer=setTimeout(()=>{if(rows.length)render()},180)});
-$('circle').addEventListener('change',()=>{refreshDivision();render()});$('division').addEventListener('change',()=>{refreshSdn();render()});['sdn','month','year'].forEach(id=>$(id).addEventListener('change',render));
+$('circle').addEventListener('change',()=>{refreshDivision();render()});$('division').addEventListener('change',()=>{refreshSdn();render()});
+$('sdn').addEventListener('change',render);$('month').addEventListener('change',render);
+$('year').addEventListener('change',()=>{refreshMonthsForYear(true);render()});
 async function loadSharedWorkbook(){
  const btn=$('refreshBtn');
  if(btn){btn.disabled=true;btn.textContent='Refreshing...';}
