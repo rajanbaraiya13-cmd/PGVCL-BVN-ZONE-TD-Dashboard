@@ -33,7 +33,7 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 <main>
 <div class="topline"><a class="back" href="index.html">← Back to PGVCL T&amp;D Dashboard</a><span class="small">Bhavnagar Zone only • Amreli, Bhavnagar, Botad &amp; Surendranagar</span></div>
 <section class="filters">
-<select id="circle"><option value="">Bhavnagar Zone — All Circles</option></select><select id="division"><option value="">All Divisions</option></select><select id="subDivision"><option value="">All Sub-Divisions</option></select><select id="scheme"><option value="">All Schemes</option><option value="SKJY">SKJY</option><option value="SI">SI</option></select><input id="search" type="search" placeholder="Search division / sub-division"><button id="exportBtn" type="button">↓ Export CSV</button>
+<select id="circle"><option value="">Bhavnagar Zone — All Circles</option></select><select id="division"><option value="">All Divisions</option></select><select id="subDivision"><option value="">All Sub-Divisions</option></select><input id="search" type="search" placeholder="Search division / sub-division"><button id="exportBtn" type="button">↓ Export CSV</button>
 </section>
 <section class="kpis">
 <div class="kpi"><div class="label">Total FB Proposals</div><div id="kTotal" class="value">—</div><div class="note">Feeder Bifurcation only • LIST sheet</div></div>
@@ -153,8 +153,8 @@ function sums(rows){
  return out;
 }
 function selectedRows(){
- const c=$('circle').value,d=$('division').value,s=$('subDivision').value,scheme=$('scheme').value,q=$('search').value.trim().toLowerCase();
- return DATA.rows.filter(r=>(!c||r[0]===c)&&(!d||r[1]===d)&&(!s||r[2]===s)&&(!scheme||(scheme==='SKJY'?r[12]>0:scheme==='SI'?r[13]>0:true))&&(!q||[r[0],r[1],r[2]].join(' ').toLowerCase().includes(q)));
+ const c=$('circle').value,d=$('division').value,s=$('subDivision').value,q=$('search').value.trim().toLowerCase();
+ return DATA.rows.filter(r=>(!c||r[0]===c)&&(!d||r[1]===d)&&(!s||r[2]===s)&&(!q||[r[0],r[1],r[2]].join(' ').toLowerCase().includes(q)));
 }
 function options(el,values,label,formatter){
  el.innerHTML='<option value="">'+esc(label)+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(formatter?formatter(v):v)+'</option>').join('');
@@ -262,7 +262,7 @@ async function publishWeeklyExcel(){
 $('circle').addEventListener('change',()=>{refreshFilters();render();});
 $('division').addEventListener('change',()=>{refreshFilters();render();});
 $('subDivision').addEventListener('change',render);
-$('scheme').addEventListener('change',render);$('search').addEventListener('input',render);
+$('search').addEventListener('input',render);
 $('exportBtn').addEventListener('click',exportCsv);
 $('previewBtn').addEventListener('click',previewExcel);
 $('publishBtn').addEventListener('click',publishWeeklyExcel);
