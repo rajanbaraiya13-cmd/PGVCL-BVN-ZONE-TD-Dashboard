@@ -20,6 +20,12 @@ button{border:0;border-radius:7px;background:var(--navy);color:#fff;font-weight:
 .bars{display:flex;flex-direction:column;gap:10px}.bar-row{display:grid;grid-template-columns:minmax(110px,34%) 1fr 46px;gap:9px;align-items:center}.bar-label{font-size:12px;color:#334155;overflow-wrap:anywhere}.bar-track{height:12px;background:#edf3f7;border-radius:999px;overflow:hidden}.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#75a9c9,#176b9b)}.bar-fill.green{background:linear-gradient(90deg,#91ad88,#4d7c45)}.bar-value{text-align:right;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
 .table-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
 thead th{position:sticky;top:0;z-index:2;background:#e9f1f7;color:#284d67;text-align:left;font-weight:800}th,td{padding:9px 10px;border-bottom:1px solid #e8eef3}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover{background:#f7fafc}.subname{font-weight:650;color:#234b67}
+.status-pill{display:inline-block;min-width:58px;text-align:center;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.status-pill.done{background:#e4f3e9;color:#23643b;border:1px solid #b9dfc5}
+.status-pill.pending{background:#f1f4f7;color:#667788;border:1px solid #dce4ea}
+.status-pill.current{background:#e6f0f8;color:#174b70;border:1px solid #c1d8e9}
+.status-table{font-size:11px}
+
 .table-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.small{font-size:11px;color:var(--muted)}
 .admin{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.admin summary{cursor:pointer;font-weight:800;color:var(--navy)}.admin p{font-size:12px;color:#526779;max-width:1100px}
 .admin-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}.admin-grid label{display:block;font-size:11px;font-weight:800;color:#526779;margin-bottom:5px}
@@ -55,7 +61,7 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 <section class="panel" id="existingFeederPanel" style="display:none;margin-top:14px">
  <div class="table-head"><h2>Existing Feeder Names — Selected Sub-Division</h2><span id="existingFeederCount" class="small"></span></div>
  <div id="existingFeederContext" class="sub"></div>
- <div class="table-wrap"><table><thead><tr><th>Existing Feeder Name</th><th>Scheme</th></tr></thead><tbody id="existingFeederRows"></tbody></table></div>
+ <div class="table-wrap"><table class="status-table"><thead><tr><th>Existing Feeder Name</th><th>Scheme</th><th>Proposal Prepared</th><th>Project Approved</th><th>Work Order</th><th>In Progress</th><th>Work Completion Date</th><th>Date of Charging</th><th>New Feeder Name</th><th>Current Status</th></tr></thead><tbody id="existingFeederRows"></tbody></table></div>
 </section>
 <details class="admin"><summary>Weekly Excel Update — Feeder Bifurcation</summary>
 <p>દર અઠવાડિયે નવી <b>BVNZ FB Weekly.xlsx</b> file અહીં upload કરો. Excelના LIST sheetમાંથી માત્ર FB records અને Bhavnagar Zoneના ચાર circles લેવામાં આવશે. Dashboardમાં Circle → Division → Sub-Division પ્રમાણે aggregate data જ publish થશે. Feeder name/code અથવા વ્યક્તિગત વિગતો publish નહીં થાય.</p>
@@ -194,15 +200,28 @@ function render(){
  $('stageBars').innerHTML=stages.map(x=>bar(x[0],x[1],sm,true)).join('');
  renderExistingFeederList();
 }
+function stagePill(done,label){
+ return done?'<span class="status-pill done">'+label+'</span>':'<span class="status-pill pending">Pending</span>';
+}
+function currentStage(r){
+ if(r[10])return 'Feeder Charged';
+ if(r[9])return 'Work Completed';
+ if(r[8])return 'Work In Progress';
+ if(r[7])return 'Work Order Issued';
+ if(r[6])return 'Project Approved';
+ if(r[5])return 'Proposal Prepared';
+ return 'Proposal Pending';
+}
 function renderExistingFeederList(){
  const sub=$('subDivision').value, panel=$('existingFeederPanel');
  if(!sub){panel.style.display='none';return;}
  panel.style.display='';
  const circle=$('circle').value,division=$('division').value,q=$('search').value.trim().toLowerCase();
- const list=(DATA.feeders||[]).filter(r=>r[2]===sub&&(!circle||r[0]===circle)&&(!division||r[1]===division)&&(!q||r[3].toLowerCase().includes(q)));
+ const list=(DATA.feeders||[]).filter(r=>r[2]===sub&&(!circle||r[0]===circle)&&(!division||r[1]===division)&&(!q||String(r[3]).toLowerCase().includes(q)));
  $('existingFeederContext').textContent=(circle?CIRCLE_NAMES[circle]+' • ':'')+(division?divisionLabel(division)+' • ':'')+subLabel(sub);
- $('existingFeederCount').textContent=list.length+' existing feeders';
- $('existingFeederRows').innerHTML=list.map(r=>'<tr><td class="subname">'+esc(r[3])+'</td><td>'+esc(r[4])+'</td></tr>').join('')||'<tr><td colspan="2" class="empty">No existing feeder names found for this Sub-Division.</td></tr>';
+ const charged=list.filter(r=>!!r[10]).length,completed=list.filter(r=>!!r[9]).length;
+ $('existingFeederCount').textContent=list.length+' existing feeders • '+completed+' completed • '+charged+' charged';
+ $('existingFeederRows').innerHTML=list.map(r=>'<tr><td class="subname">'+esc(r[3])+'</td><td>'+esc(r[4])+'</td><td>'+stagePill(r[5],'Yes')+'</td><td>'+stagePill(r[6],'Yes')+'</td><td>'+stagePill(r[7],'Issued')+'</td><td>'+stagePill(r[8],'Yes')+'</td><td>'+(r[9]?'<span class="status-pill done">'+esc(r[9])+'</span>':'<span class="status-pill pending">Pending</span>')+'</td><td>'+(r[10]?'<span class="status-pill done">'+esc(r[10])+'</span>':'<span class="status-pill pending">Pending</span>')+'</td><td>'+esc(r[11]||'—')+'</td><td><span class="status-pill current">'+esc(currentStage(r))+'</span></td></tr>').join('')||'<tr><td colspan="10" class="empty">No existing feeder names found for this Sub-Division.</td></tr>';
 }
 function exportCsv(){
  const rows=selectedRows(),header=['Circle','Division','Sub-Division','Total FB','SKJY','SI','Proposal Prepared','Project Approved','Work Order','Work In Progress','Work Completed','Charged','HT Line KM','Expenditure Lakh'];
@@ -219,6 +238,11 @@ function normHeader(v){return String(v==null?'':v).trim().toLowerCase().replace(
 function isYes(v){return String(v==null?'':v).trim().toUpperCase()==='YES';}
 function number(v){let n=Number(String(v==null?'0':v).replace(/,/g,''));return Number.isFinite(n)?n:0;}
 function hasDate(r,a,b,c){return number(r[a])>0&&number(r[b])>0&&number(r[c])>0;}
+function dateText(r,a,b,c){
+ const d=number(r[a]),m=number(r[b]),y=number(r[c]);
+ if(!d||!m||!y)return '';
+ return String(Math.floor(d)).padStart(2,'0')+'-'+String(Math.floor(m)).padStart(2,'0')+'-'+String(Math.floor(y));
+}
 async function parseWeeklyExcel(file){
  if(!file||!file.name.toLowerCase().endsWith('.xlsx'))throw new Error('Please select the weekly .xlsx workbook.');
  $('updateStatus').textContent='Reading WEEKLY Excel…';
@@ -231,7 +255,7 @@ async function parseWeeklyExcel(file){
   const division=String(r[4]||'').trim(),sub=String(r[5]||'').trim();if(!division||!sub)continue;
   const scheme=String(r[2]||'').trim().toUpperCase(),feederName=String(r[10]||'').trim();
   if(!feederName)throw new Error('Existing feeder name is blank for '+sub+'. Please correct the weekly Excel before publishing.');
-  feeders.push([circle,division,sub,feederName,scheme]);
+  feeders.push([circle,division,sub,feederName,scheme,isYes(r[16]),isYes(r[26]),isYes(r[27]),isYes(r[28]),dateText(r,30,31,32),dateText(r,33,34,35),String(r[36]||'').trim()==='0'?'':String(r[36]||'').trim()]);
   const key=[circle,division,sub].join('\u001f');
   if(!map.has(key))map.set(key,{circle,division,sub,total:0,prepared:0,approved:0,workOrder:0,inProgress:0,completed:0,charged:0,htKm:0,expenditure:0,skjy:0,si:0});
   const x=map.get(key);x.total++;accepted++;
