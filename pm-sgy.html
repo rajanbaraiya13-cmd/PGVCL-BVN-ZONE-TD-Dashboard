@@ -306,10 +306,10 @@ async function publishDailyExcel(){
   const ref=await githubApi('/git/ref/heads/main',token,{method:'GET'});
   const oldCommit=await githubApi('/git/commits/'+ref.object.sha,token,{method:'GET'});
   const tree=await githubApi('/git/trees',token,{method:'POST',body:JSON.stringify({base_tree:oldCommit.tree.sha,tree:[{path:DATA_PATH,mode:'100644',type:'blob',sha:blob.sha}]})});
-  const date=payloadDate= pendingPayload.reportDate;
+  const date=pendingPayload.reportDate;
   const commit=await githubApi('/git/commits',token,{method:'POST',body:JSON.stringify({message:'Daily PM-SGY aggregate update – '+date,tree:tree.sha,parents:[ref.object.sha]})});
   await githubApi('/git/refs/heads/main',token,{method:'PATCH',body:JSON.stringify({sha:commit.sha,force:false})});
-  DATA=pendingPayload;pendingPayload=null;render();refreshHierarchy();
+  DATA=pendingPayload;pendingPayload=null;refreshHierarchy();render();
   $('updateStatus').textContent='Published successfully for all officers. Report date: '+date+'. Refresh the dashboard after GitHub Pages updates.';
   $('dailyToken').value='';$('dailyExcel').value='';$('publishBtn').disabled=true;$('previewText').textContent='';
  }catch(e){$('updateStatus').textContent='Publish failed: '+e.message;}
