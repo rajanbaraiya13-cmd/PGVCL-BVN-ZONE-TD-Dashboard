@@ -52,6 +52,11 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 </section>
 <section class="panel" style="margin-bottom:14px"><div class="table-head"><h2>Division-wise Summary</h2><span id="divisionCount" class="small"></span></div><div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th class="num">FB</th><th class="num">Approved</th><th class="num">Work Order</th><th class="num">Completed</th><th class="num">Charged</th></tr></thead><tbody id="divisionRows"></tbody></table></div></section>
 <section class="panel"><div class="table-head"><h2>Sub-Division-wise Summary</h2><span id="subCount" class="small"></span></div><div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th>Sub-Division</th><th class="num">Total FB</th><th class="num">SKJY</th><th class="num">SI</th><th class="num">Prepared</th><th class="num">Approved</th><th class="num">Work Order</th><th class="num">In Progress</th><th class="num">Completed</th><th class="num">Charged</th><th class="num">HT Line (km)</th><th class="num">Expenditure (₹ Lakh)</th></tr></thead><tbody id="subRows"></tbody></table></div></section>
+<section class="panel" id="existingFeederPanel" style="display:none;margin-top:14px">
+ <div class="table-head"><h2>Existing Feeder Names — Selected Sub-Division</h2><span id="existingFeederCount" class="small"></span></div>
+ <div id="existingFeederContext" class="sub"></div>
+ <div class="table-wrap"><table><thead><tr><th>Existing Feeder Name</th><th>Scheme</th></tr></thead><tbody id="existingFeederRows"></tbody></table></div>
+</section>
 <details class="admin"><summary>Weekly Excel Update — Feeder Bifurcation</summary>
 <p>દર અઠવાડિયે નવી <b>BVNZ FB Weekly.xlsx</b> file અહીં upload કરો. Excelના LIST sheetમાંથી માત્ર FB records અને Bhavnagar Zoneના ચાર circles લેવામાં આવશે. Dashboardમાં Circle → Division → Sub-Division પ્રમાણે aggregate data જ publish થશે. Feeder name/code અથવા વ્યક્તિગત વિગતો publish નહીં થાય.</p>
 <div class="admin-grid"><div><label for="weeklyExcel">Weekly Excel Workbook (.xlsx)</label><input id="weeklyExcel" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div><div><label for="weekDate">Weekly Report Date</label><input id="weekDate" type="date"></div><div><label for="githubToken">GitHub Fine-grained Token</label><input id="githubToken" type="password" autocomplete="off" placeholder="Enter token for this upload only"></div></div>
@@ -187,6 +192,17 @@ function render(){
  $('subRows').innerHTML=sorted.map(r=>'<tr><td>'+esc(CIRCLE_NAMES[r[0]])+'</td><td>'+esc(divisionLabel(r[1]))+'</td><td class="subname">'+esc(subLabel(r[2]))+'</td><td class="num"><b>'+fmt(r[3])+'</b></td><td class="num">'+fmt(r[12])+'</td><td class="num">'+fmt(r[13])+'</td><td class="num">'+fmt(r[4])+'</td><td class="num">'+fmt(r[5])+'</td><td class="num">'+fmt(r[6])+'</td><td class="num">'+fmt(r[7])+'</td><td class="num">'+fmt(r[8])+'</td><td class="num">'+fmt(r[9])+'</td><td class="num">'+dec(r[10])+'</td><td class="num">'+dec(r[11])+'</td></tr>').join('')||'<tr><td colspan="14" class="empty">No data</td></tr>';
  const stages=[['Prepared',a.prepared],['Approved',a.approved],['Work Order',a.workOrder],['In Progress',a.inProgress],['Completed',a.completed],['Charged',a.charged]],sm=Math.max(1,...stages.map(x=>x[1]));
  $('stageBars').innerHTML=stages.map(x=>bar(x[0],x[1],sm,true)).join('');
+ renderExistingFeederList();
+}
+function renderExistingFeederList(){
+ const sub=$('subDivision').value, panel=$('existingFeederPanel');
+ if(!sub){panel.style.display='none';return;}
+ panel.style.display='';
+ const circle=$('circle').value,division=$('division').value,q=$('search').value.trim().toLowerCase();
+ const list=(DATA.feeders||[]).filter(r=>r[2]===sub&&(!circle||r[0]===circle)&&(!division||r[1]===division)&&(!q||r[3].toLowerCase().includes(q)));
+ $('existingFeederContext').textContent=(circle?CIRCLE_NAMES[circle]+' • ':'')+(division?divisionLabel(division)+' • ':'')+subLabel(sub);
+ $('existingFeederCount').textContent=list.length+' existing feeders';
+ $('existingFeederRows').innerHTML=list.map(r=>'<tr><td class="subname">'+esc(r[3])+'</td><td>'+esc(r[4])+'</td></tr>').join('')||'<tr><td colspan="2" class="empty">No existing feeder names found for this Sub-Division.</td></tr>';
 }
 function exportCsv(){
  const rows=selectedRows(),header=['Circle','Division','Sub-Division','Total FB','SKJY','SI','Proposal Prepared','Project Approved','Work Order','Work In Progress','Work Completed','Charged','HT Line KM','Expenditure Lakh'];
@@ -208,12 +224,15 @@ async function parseWeeklyExcel(file){
  $('updateStatus').textContent='Reading WEEKLY Excel…';
  const book=await XLSX.read(await file.arrayBuffer()),list=book.Sheets['LIST']?.__rows||[];
  if(!list.length)throw new Error('Required LIST sheet not found.');
- const zone=new Set(ZONE_CIRCLES),map=new Map();let accepted=0;
+ const zone=new Set(ZONE_CIRCLES),map=new Map(),feeders=[];let accepted=0;
  for(const r of list){
   if(!r||String(r[1]||'').trim().toUpperCase()!=='FB')continue;
   const circle=String(r[3]||'').trim().toUpperCase();if(!zone.has(circle))continue;
   const division=String(r[4]||'').trim(),sub=String(r[5]||'').trim();if(!division||!sub)continue;
-  const scheme=String(r[2]||'').trim().toUpperCase(),key=[circle,division,sub].join('\u001f');
+  const scheme=String(r[2]||'').trim().toUpperCase(),feederName=String(r[10]||'').trim();
+  if(!feederName)throw new Error('Existing feeder name is blank for '+sub+'. Please correct the weekly Excel before publishing.');
+  feeders.push([circle,division,sub,feederName,scheme]);
+  const key=[circle,division,sub].join('\u001f');
   if(!map.has(key))map.set(key,{circle,division,sub,total:0,prepared:0,approved:0,workOrder:0,inProgress:0,completed:0,charged:0,htKm:0,expenditure:0,skjy:0,si:0});
   const x=map.get(key);x.total++;accepted++;
   x.prepared+=isYes(r[16])?1:0;x.approved+=isYes(r[26])?1:0;x.workOrder+=isYes(r[27])?1:0;x.inProgress+=isYes(r[28])?1:0;
@@ -224,7 +243,8 @@ async function parseWeeklyExcel(file){
  const reportDate=$('weekDate').value||new Date().toISOString().slice(0,10);
  const rows=[...map.values()].map(x=>[x.circle,x.division,x.sub,x.total,x.prepared,x.approved,x.workOrder,x.inProgress,x.completed,x.charged,Number(x.htKm.toFixed(3)),Number(x.expenditure.toFixed(3)),x.skjy,x.si]).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[2].localeCompare(b[2]));
  if(rows.reduce((a,r)=>a+r[3],0)!==accepted||rows.some(r=>!zone.has(r[0])))throw new Error('Zone-only aggregation validation failed.');
- return {reportDate,updatedAt:new Date().toISOString(),sourceFile:file.name,zone:'Bhavnagar Zone',filter:'FB only',rows};
+ feeders.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[2].localeCompare(b[2])||a[3].localeCompare(b[3]));
+ return {reportDate,updatedAt:new Date().toISOString(),sourceFile:file.name,zone:'Bhavnagar Zone',filter:'FB only',rows,feeders};
 }
 function previewExcel(){
  $('publishBtn').disabled=true;pendingPayload=null;
