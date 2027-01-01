@@ -21,7 +21,8 @@ button{border:0;border-radius:7px;background:var(--navy);color:#fff;font-weight:
 .bar-label{font-size:12px;color:#334155;overflow-wrap:anywhere}.bar-track{height:12px;background:#edf3f7;border-radius:999px;overflow:hidden}.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#75a9c9,#176b9b)}.bar-fill.age{background:linear-gradient(90deg,#91ad88,#4d7c45)}
 .bar-value{text-align:right;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
 .table-wrap{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:8px}
-.division-name{font-weight:650;color:#234b67;letter-spacing:.1px}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+.division-name{font-weight:650;color:#234b67;letter-spacing:.1px}
+.subdivision-name{font-weight:550;color:#334e63}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
 thead th{position:sticky;top:0;z-index:2;background:#e9f1f7;color:#284d67;text-align:left;font-weight:800}th,td{padding:9px 10px;border-bottom:1px solid #e8eef3}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 tbody tr:hover{background:#f7fafc}.empty{text-align:center;color:var(--muted);padding:22px}
 .table-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.table-head h2{margin:0}.small-note{font-size:11px;color:var(--muted)}
@@ -156,6 +157,12 @@ function divisionLabel(value){
  }
  return name.toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,p,c)=>p+c.toUpperCase());
 }
+function subDivisionLabel(value){
+ let name=String(value==null?'':value).trim();
+ name=name.replace(/\s+(?:sub\s*division|sdn)$/i,'').trim();
+ name=name.replace(/\s*-\s*/g,' ').replace(/\s+/g,' ').trim();
+ return name.toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,p,c)=>p+c.toUpperCase());
+}
 function setOptions(el,values,label,keep,displayValue){
  const previous=keep?el.value:'';
  el.innerHTML='<option value="">'+esc(label)+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(displayValue?displayValue(v):v)+'</option>').join('');
@@ -193,7 +200,7 @@ function render(){
  $('divisionRows').innerHTML=divs.map(x=>'<tr><td class="division-name">'+esc(divisionLabel(x.name))+'</td><td class="num"><b>'+fmt(x.a.total)+'</b></td><td class="num">'+fmt(x.a.over3)+'</td><td class="num">'+fmt(x.a.over6)+'</td><td class="num">'+cap(x.a.capacity)+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No data</td></tr>';
  const sorted=[...rows].sort((x,y)=>y[3]-x[3]);
  $('subCount').textContent=sorted.length+' sub-divisions';
- $('subRows').innerHTML=sorted.map(r=>'<tr><td>'+esc(CIRCLE_LABEL[r[0]]||r[0])+'</td><td class="division-name">'+esc(divisionLabel(r[1]))+'</td><td>'+esc(r[2])+'</td><td class="num"><b>'+fmt(r[3])+'</b></td><td class="num">'+fmt(r[7]+r[8]+r[9]+r[10])+'</td><td class="num">'+fmt(r[10])+'</td><td class="num">'+cap(r[11])+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">No data</td></tr>';
+ $('subRows').innerHTML=sorted.map(r=>'<tr><td>'+esc(CIRCLE_LABEL[r[0]]||r[0])+'</td><td class="division-name">'+esc(divisionLabel(r[1]))+'</td><td class="subdivision-name">'+esc(subDivisionLabel(r[2]))+'</td><td class="num"><b>'+fmt(r[3])+'</b></td><td class="num">'+fmt(r[7]+r[8]+r[9]+r[10])+'</td><td class="num">'+fmt(r[10])+'</td><td class="num">'+cap(r[11])+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">No data</td></tr>';
 }
 function refreshHierarchy(){
  const circle=$('circle').value,prevD=$('division').value,prevS=$('subDivision').value;
@@ -202,13 +209,13 @@ function refreshHierarchy(){
  if(!divs.includes(prevD))$('division').value='';
  const division=$('division').value;
  const subs=unique(DATA.rows.filter(r=>(!circle||r[0]===circle)&&(!division||r[1]===division)).map(r=>r[2]));
- setOptions($('subDivision'),subs,'All Sub-Divisions',true);
+ setOptions($('subDivision'),subs,'All Sub-Divisions',true,subDivisionLabel);
  if(!subs.includes(prevS))$('subDivision').value='';
 }
 function renderExport(){
  const rows=selectedRows(),header=['Circle','Division','Sub-Division','Total Pending','1 Day','2 Days','3 Days','4 Days','5 Days','6 Days','More than 6 Days','Proposed Capacity kW'];
  const quote=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
- const csv=[header,...rows.map(r=>[CIRCLE_LABEL[r[0]]||r[0],divisionLabel(r[1]),r[2],...r.slice(3)])].map(r=>r.map(quote).join(',')).join('\r\n');
+ const csv=[header,...rows.map(r=>[CIRCLE_LABEL[r[0]]||r[0],divisionLabel(r[1]),subDivisionLabel(r[2]),...r.slice(3)])].map(r=>r.map(quote).join(',')).join('\r\n');
  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Bhavnagar_Zone_PM_SGY_Pendency.csv';a.click();URL.revokeObjectURL(url);
 }
