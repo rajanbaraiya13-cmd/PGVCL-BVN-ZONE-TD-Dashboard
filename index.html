@@ -416,12 +416,14 @@ function renderCompComparison(){
 }
 async function loadCompComparisonData(){
  try{
-  const response=await fetch('./data/comp_comparison.json.gz?v='+Date.now(),{cache:'no-store'});
+  const response=await fetch('./data/comp_comparison.json.gz.b64?v='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('COMP data file is not available ('+response.status+').');
-  const compressed=new Uint8Array(await response.arrayBuffer());
+  const encoded=(await response.text()).trim();
+  const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
   compData=JSON.parse(await new Response(stream).text());
   if(!Array.isArray(compData.circles)||!Array.isArray(compData.divisions)||!Array.isArray(compData.subDivisions))throw new Error('COMP data format is invalid.');
+  if(compData.circles.length!==4||compData.divisions.length!==14||compData.subDivisions.length!==97)throw new Error('COMP hierarchy record counts do not match the Bhavnagar Zone workbook.');
   if(compData.circles.some(x=>!['AMRC','BTDC','BVNC','SNRC'].includes(x.circle)))throw new Error('COMP data includes a circle outside Bhavnagar Zone.');
   renderCompComparison();
  }catch(err){
@@ -650,10 +652,10 @@ async function publishCompWorkbook(){
   status.textContent='Compressing monthly COMP comparison data…';
   const zipped=await new Response(new Blob([JSON.stringify(pendingCompPayload)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
   const encoded=bytesToBase64(new Uint8Array(zipped));
-  const blob=await githubApi('/git/blobs',token,{method:'POST',body:JSON.stringify({content:encoded,encoding:'base64'})});
+  const blob=await githubApi('/git/blobs',token,{method:'POST',body:JSON.stringify({content:encoded,encoding:'utf-8'})});
   const ref=await githubApi('/git/ref/heads/main',token,{method:'GET'});
   const parent=await githubApi('/git/commits/'+ref.object.sha,token,{method:'GET'});
-  const tree=await githubApi('/git/trees',token,{method:'POST',body:JSON.stringify({base_tree:parent.tree.sha,tree:[{path:'data/comp_comparison.json.gz',mode:'100644',type:'blob',sha:blob.sha}]})});
+  const tree=await githubApi('/git/trees',token,{method:'POST',body:JSON.stringify({base_tree:parent.tree.sha,tree:[{path:'data/comp_comparison.json.gz.b64',mode:'100644',type:'blob',sha:blob.sha}]})});
   const commit=await githubApi('/git/commits',token,{method:'POST',body:JSON.stringify({message:'Monthly COMP comparison update – '+pendingCompPayload.currentPeriod,tree:tree.sha,parents:[ref.object.sha]})});
   await githubApi('/git/refs/heads/main',token,{method:'PATCH',body:JSON.stringify({sha:commit.sha,force:false})});
   compData=pendingCompPayload;pendingCompPayload=null;renderCompComparison();
