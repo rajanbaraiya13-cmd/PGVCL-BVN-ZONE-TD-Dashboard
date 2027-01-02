@@ -21,6 +21,13 @@ button{border:0;border-radius:7px;background:var(--navy);color:#fff;font-weight:
 .bar-label{font-size:12px;color:#334155;overflow-wrap:anywhere}.bar-track{height:12px;background:#edf3f7;border-radius:999px;overflow:hidden}.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#75a9c9,#176b9b)}.bar-fill.age{background:linear-gradient(90deg,#91ad88,#4d7c45)}
 .bar-value{text-align:right;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
 .table-wrap{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:8px}
+.pending-days-wrap{max-height:360px}
+.pending-days-table{min-width:930px}
+.pending-days-table th,.pending-days-table td{padding:9px 11px}
+.pending-days-table thead th{white-space:normal;line-height:1.25}
+.pending-days-table th:nth-last-child(2),.pending-days-table td:nth-last-child(2){background:#f0f5e9;font-weight:750}
+.pending-days-total td{background:#e9f1f7;font-weight:850;color:var(--navy)}
+
 .division-name{font-weight:650;color:#234b67;letter-spacing:.1px}
 .subdivision-name{font-weight:550;color:#334e63}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
 thead th{position:sticky;top:0;z-index:2;background:#e9f1f7;color:#284d67;text-align:left;font-weight:800}th,td{padding:9px 10px;border-bottom:1px solid #e8eef3}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -47,6 +54,21 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 <div class="kpi"><div class="label">Total Proposed Capacity</div><div id="capacity" class="value">—</div><div class="note">kW across filtered applications</div></div>
 </section>
 <div id="statusStrip" class="status-strip">Loading Bhavnagar Zone PMSG: MBY data…</div>
+<section class="panel" id="pendingDaysPanel" style="margin-bottom:14px">
+ <div class="table-head"><h2 id="pendingDaysTitle">PMSG: MBY — Age-wise Pending Summary</h2><span id="pendingDaysDate" class="small-note"></span></div>
+ <div class="sub" id="pendingDaysNote">Pending applications by days — Bhavnagar Zone only</div>
+ <div class="table-wrap pending-days-wrap">
+  <table class="pending-days-table">
+   <thead><tr>
+    <th id="pendingDaysEntityHead">Circle</th>
+    <th class="num">1 Day</th><th class="num">2 Days</th><th class="num">3 Days</th>
+    <th class="num">4 Days</th><th class="num">5 Days</th><th class="num">6 Days</th>
+    <th class="num">&gt;6 Days</th><th class="num">Total Pending: More than 3 Days</th><th class="num">Total</th>
+   </tr></thead>
+   <tbody id="pendingDaysRows"><tr><td colspan="10" class="empty">Loading pending days…</td></tr></tbody>
+  </table>
+ </div>
+</section>
 <section class="grid">
 <div class="panel"><h2>Circle-wise Pending Applications</h2><div class="sub">Pending application count by circle</div><div id="circleBars" class="bars"></div></div>
 <div class="panel"><h2>Pending Ageing</h2><div class="sub">Application count by pending days</div><div id="ageBars" class="bars"></div></div>
@@ -205,9 +227,44 @@ function barHTML(label,value,max,age){
  const width=max?Math.max(value?1:0,value/max*100):0;
  return '<div class="bar-row"><div class="bar-label">'+esc(label)+'</div><div class="bar-track"><div class="bar-fill '+(age?'age':'')+'" style="width:'+width.toFixed(1)+'%"></div></div><div class="bar-value">'+fmt(value)+'</div></div>';
 }
+function renderPendingDaysTable(rows){
+ const circle=$('circle').value,division=$('division').value,sub=$('subDivision').value;
+ let level='Circle',groups=[];
+ if(sub){
+  level='Sub-Division';
+  groups=[{label:subDivisionLabel(sub),rows}];
+ }else{
+  const byKey={};
+  rows.forEach(r=>{
+   const key=division?'sub:'+r[2]:circle?'division:'+r[1]:'circle:'+r[0];
+   const label=division?subDivisionLabel(r[2]):circle?divisionLabel(r[1]):(CIRCLE_LABEL[r[0]]||r[0]);
+   if(!byKey[key])byKey[key]={label,rows:[]};
+   byKey[key].rows.push(r);
+  });
+  groups=Object.values(byKey);
+  level=division?'Sub-Division':circle?'Division':'Circle';
+ }
+ const items=groups.map(g=>({label:g.label,a:aggregate(g.rows)})).sort((a,b)=>b.a.total-a.a.total||a.label.localeCompare(b.label));
+ const total=aggregate(rows);
+ const report=new Date(DATA.reportDate+'T00:00:00');
+ $('pendingDaysTitle').textContent='PMSG: MBY — Age-wise Pending Summary';
+ $('pendingDaysEntityHead').textContent=level;
+ $('pendingDaysDate').textContent='As on '+report.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+ let scope='Bhavnagar Zone';
+ if(sub)scope='Sub-Division: '+subDivisionLabel(sub);
+ else if(division)scope='Division: '+divisionLabel(division);
+ else if(circle)scope='Circle: '+(CIRCLE_LABEL[circle]||circle);
+ $('pendingDaysNote').textContent=scope+' • Pending applications by days';
+ const cells=a=>a.days.map(v=>'<td class="num">'+fmt(v)+'</td>').join('')+
+  '<td class="num"><b>'+fmt(a.days.slice(3).reduce((x,y)=>x+y,0))+'</b></td><td class="num"><b>'+fmt(a.total)+'</b></td>';
+ let body=items.map(x=>'<tr><td><b>'+E(x.label)+'</b></td>'+cells(x.a)+'</tr>').join('');
+ if(items.length>1)body+='<tr class="pending-days-total"><td><b>'+E(sub?'Sub-Division Total':division?'Division Total':circle?'Circle Total':'Bhavnagar Zone Total')+'</b></td>'+cells(total)+'</tr>';
+ $('pendingDaysRows').innerHTML=body||'<tr><td colspan="10" class="empty">No pending applications for the selected filters</td></tr>';
+}
 function render(){
  if(!DATA)return;
  const rows=selectedRows(),a=aggregate(rows);
+ renderPendingDaysTable(rows);
  $('total').textContent=fmt(a.total);$('over3').textContent=fmt(a.over3);$('over6').textContent=fmt(a.over6);$('capacity').textContent=cap(a.capacity)+' kW';
  const report=new Date(DATA.reportDate+'T00:00:00');
  $('reportDate').textContent='Report as on '+report.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
