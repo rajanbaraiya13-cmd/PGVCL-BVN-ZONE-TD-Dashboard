@@ -157,7 +157,17 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 .admin-actions .status{flex:1;min-width:200px}
 .admin-card a{color:var(--blue);text-decoration:underline}
 @media(max-width:600px){.admin-grid{grid-template-columns:minmax(0,1fr)}.admin-actions{align-items:stretch}.admin-actions .refresh-btn{width:100%}}
-.comp-age-note{display:block;font-size:10px;color:#64748b;font-weight:500;line-height:1.25;margin-top:2px}.comp-horizontal-table{min-width:1180px;width:max-content;table-layout:auto}.comp-horizontal-table thead th{text-align:center;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;line-height:1.15;padding:5px 6px;max-width:82px}.comp-horizontal-table thead th:first-child{min-width:95px;max-width:130px}.comp-horizontal-table tbody td{white-space:nowrap;padding:5px 6px}.comp-horizontal-table thead tr:first-child th{background:#e7edf3;font-weight:800}.comp-horizontal-table thead tr:nth-child(2) th{background:#f3f6f9;font-size:10px;min-width:54px}.comp-horizontal-table tbody tr.comp-zone-total td{font-weight:900;background:#e7edf3;color:#173b57;border-top:2px solid #9aafc1;border-bottom:2px solid #9aafc1}</style></head><body>
+.comp-age-note{display:block;font-size:10px;color:#64748b;font-weight:500;line-height:1.25;margin-top:2px}.comp-horizontal-table{min-width:1180px;width:max-content;table-layout:auto}.comp-horizontal-table thead th{text-align:center;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;line-height:1.15;padding:5px 6px;max-width:82px}.comp-horizontal-table thead th:first-child{min-width:95px;max-width:130px}.comp-horizontal-table tbody td{white-space:nowrap;padding:5px 6px}.comp-horizontal-table thead tr:first-child th{background:#e7edf3;font-weight:800}.comp-horizontal-table thead tr:nth-child(2) th{background:#f3f6f9;font-size:10px;min-width:54px}.comp-horizontal-table tbody tr.comp-zone-total td{font-weight:900;background:#e7edf3;color:#173b57;border-top:2px solid #9aafc1;border-bottom:2px solid #9aafc1}
+/* Compact layout for all dashboard tables and no blank gap before footer */
+.two{align-items:start}
+.card{height:auto!important;min-height:0!important;align-self:start}
+.scroll{height:auto!important;min-height:0!important;max-height:none!important;align-self:start}
+.scroll table{height:auto!important}
+table thead th{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;line-height:1.2;vertical-align:middle}
+table tbody td{white-space:nowrap}
+.site-footer{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;margin:10px 0 0!important}
+body{padding-bottom:0!important}
+</style></head><body>
 <header><div class="pgvcl-brand-title" style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><svg viewBox="0 0 512 512" role="img" aria-label="PGVCL logo" style="width:60px;height:60px;flex:0 0 60px">
 <rect width="512" height="512" rx="110" fill="#7DB6D6"/>
 <path d="M168 90 H344 C387 90 422 125 422 168 V344 C422 387 387 422 344 422 H168 C125 422 90 387 90 344 V168 C90 125 125 90 168 90 Z" fill="#fff"/>
