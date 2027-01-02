@@ -257,8 +257,8 @@ function renderPendingDaysTable(rows){
  $('pendingDaysNote').textContent=scope+' • Pending applications by days';
  const cells=a=>a.days.map(v=>'<td class="num">'+fmt(v)+'</td>').join('')+
   '<td class="num"><b>'+fmt(a.days.slice(3).reduce((x,y)=>x+y,0))+'</b></td><td class="num"><b>'+fmt(a.total)+'</b></td>';
- let body=items.map(x=>'<tr><td><b>'+E(x.label)+'</b></td>'+cells(x.a)+'</tr>').join('');
- if(items.length>1)body+='<tr class="pending-days-total"><td><b>'+E(sub?'Sub-Division Total':division?'Division Total':circle?'Circle Total':'Bhavnagar Zone Total')+'</b></td>'+cells(total)+'</tr>';
+ let body=items.map(x=>'<tr><td><b>'+esc(x.label)+'</b></td>'+cells(x.a)+'</tr>').join('');
+ if(items.length>1)body+='<tr class="pending-days-total"><td><b>'+esc(sub?'Sub-Division Total':division?'Division Total':circle?'Circle Total':'Bhavnagar Zone Total')+'</b></td>'+cells(total)+'</tr>';
  $('pendingDaysRows').innerHTML=body||'<tr><td colspan="10" class="empty">No pending applications for the selected filters</td></tr>';
 }
 function render(){
