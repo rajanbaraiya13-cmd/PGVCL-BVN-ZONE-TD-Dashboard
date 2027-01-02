@@ -540,18 +540,19 @@ async function loadSharedWorkbook(){
  if(btn){btn.disabled=true;btn.textContent='Refreshing...';}
  $('loadstatus').textContent='Checking latest shared data...';
  try{
-  const version=Date.now();
-  const manifestResponse=await fetch('./data/manifest.json?v='+version,{cache:'no-store'});
-  let partCount=7;
+  const manifestResponse=await fetch('./data/manifest.json',{cache:'no-cache'});
+  let partCount=7,partVersion='legacy-v1';
   if(manifestResponse.ok){
    const manifest=await manifestResponse.json();
    if(!Number.isInteger(manifest.parts)||manifest.parts<1||manifest.parts>100)throw new Error('Shared data manifest is invalid.');
    partCount=manifest.parts;
+   partVersion=String(manifest.updatedAt||manifest.fileName||'legacy-v1');
   }else if(manifestResponse.status!==404)throw new Error('Could not read the shared data manifest.');
-  $('loadstatus').textContent='Downloading '+partCount+' data sections in parallel...';
+  $('loadstatus').textContent='Loading '+partCount+' data sections...';
   const parts=await Promise.all(Array.from({length:partCount},async(_,index)=>{
    const partNo=index+1;
-   const response=await fetch('./data/part'+String(partNo).padStart(2,'0')+'.txt?v='+version,{cache:'no-store'});
+   const partUrl='./data/part'+String(partNo).padStart(2,'0')+'.txt?v='+encodeURIComponent(partVersion);
+   const response=await fetch(partUrl,{cache:'force-cache'});
    if(!response.ok)throw new Error('Shared data part '+partNo+' is not available.');
    return (await response.text()).trim();
   }));
