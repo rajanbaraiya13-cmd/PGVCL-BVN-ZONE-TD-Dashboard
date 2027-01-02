@@ -538,18 +538,24 @@ $('year').addEventListener('change',()=>{refreshMonthsForYear(true);render()});
 async function loadSharedWorkbook(){
  const btn=$('refreshBtn');
  if(btn){btn.disabled=true;btn.textContent='Refreshing...';}
- $('loadstatus').textContent='Loading shared dashboard data...';
+ $('loadstatus').textContent='Checking latest shared data...';
  try{
-  const manifestResponse=await fetch('./data/manifest.json?v='+Date.now(),{cache:'no-store'});
+  const version=Date.now();
+  const manifestResponse=await fetch('./data/manifest.json?v='+version,{cache:'no-store'});
   let partCount=7;
-  if(manifestResponse.ok){const manifest=await manifestResponse.json();if(!Number.isInteger(manifest.parts)||manifest.parts<1||manifest.parts>100)throw new Error('Shared data manifest is invalid.');partCount=manifest.parts;}
-  else if(manifestResponse.status!==404)throw new Error('Could not read the shared data manifest.');
-  const parts=[];
-  for(let i=1;i<=partCount;i++){
-   const response=await fetch('./data/part'+String(i).padStart(2,'0')+'.txt?v='+Date.now(),{cache:'no-store'});
-   if(!response.ok)throw new Error('Shared data part '+i+' is not available.');
-   parts.push((await response.text()).trim());
-  }
+  if(manifestResponse.ok){
+   const manifest=await manifestResponse.json();
+   if(!Number.isInteger(manifest.parts)||manifest.parts<1||manifest.parts>100)throw new Error('Shared data manifest is invalid.');
+   partCount=manifest.parts;
+  }else if(manifestResponse.status!==404)throw new Error('Could not read the shared data manifest.');
+  $('loadstatus').textContent='Downloading '+partCount+' data sections in parallel...';
+  const parts=await Promise.all(Array.from({length:partCount},async(_,index)=>{
+   const partNo=index+1;
+   const response=await fetch('./data/part'+String(partNo).padStart(2,'0')+'.txt?v='+version,{cache:'no-store'});
+   if(!response.ok)throw new Error('Shared data part '+partNo+' is not available.');
+   return (await response.text()).trim();
+  }));
+  $('loadstatus').textContent='Preparing dashboard data...';
   const binary=atob(parts.join(''));
   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -561,7 +567,8 @@ async function loadSharedWorkbook(){
    return row;
   });
   book={Sheets:{Data:{__rows:fullData},'Feeder List':{__rows:dataset['Feeder List']}}};
-  load(book);$('loadstatus').textContent='Shared workbook data refreshed successfully for all officers.';
+  load(book);
+  $('loadstatus').textContent='Shared workbook data refreshed successfully for all officers.';
   loadCompComparisonData();
  }catch(err){$('loadstatus').textContent='Shared dashboard data could not load: '+err.message;}
  finally{if(btn){btn.disabled=false;btn.textContent='↻ Refresh Data';}}
