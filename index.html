@@ -219,14 +219,13 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 <section class="card" id="compComparisonPanel">
  <h2 id="compTitle">COMP — Category-wise Faulty Comparison</h2>
  <div class="hint" id="compStatus">Loading monthly COMP comparison data…</div>
- <div class="hint" id="compAgeingNote">Ageing criteria as in the source COMP sheet: Mar'26 &gt;6 Month; Oct'26 &gt;6 Month for all categories except LTMD (&gt;1 Month).</div>
+ <div class="hint" id="compAgeingNote">Only Oct'26 data is displayed. Ageing: &gt;6 Month for all categories except LTMD (&gt;1 Month).</div>
  <div class="scroll category-scroll" style="margin-top:10px">
   <table><thead><tr>
    <th id="compEntityHead">Circle</th><th>Category</th>
-   <th id="compBaseHead">Mar'26 Total Faulty</th><th id="compBaseAgeHead">Mar'26 &gt;6 Month Faulty</th>
    <th id="compCurrentHead">Oct'26 Total Faulty</th><th id="compCurrentAgeHead">Oct'26 Ageing Faulty*</th>
-   <th>Red % Total</th><th>Red % Ageing (&gt;6 Month)</th>
-  </tr></thead><tbody id="compRows"><tr><td colspan="8" class="empty">Loading COMP comparison data…</td></tr></tbody></table>
+   <th>Red % Total</th><th>Red % Ageing</th>
+  </tr></thead><tbody id="compRows"><tr><td colspan="6" class="empty">Loading COMP comparison data…</td></tr></tbody></table>
  </div>
  <div class="hint">* Oct'26 LTMD ageing count uses &gt;1 Month; all other categories use &gt;6 Month. Red % columns are retained as shown in the source COMP sheet.</div>
 </section>
@@ -395,28 +394,27 @@ function compEntitySelection(){
 function renderCompComparison(){
  if(!compData){
   $('compStatus').textContent='Monthly COMP data is not available yet. Upload the COMP workbook in Admin Data Update.';
-  $('compRows').innerHTML='<tr><td colspan="8" class="empty">COMP comparison data not available</td></tr>';return;
+  $('compRows').innerHTML='<tr><td colspan="6" class="empty">COMP comparison data not available</td></tr>';return;
  }
  const selection=compEntitySelection(),c=$('circle').value,d=$('division').value,s=$('sdn').value;
  const circleLabel=c==='__ZONE__'?'Bhavnagar Zone':(CIRCLE_NAMES[c]||c);
- $('compTitle').textContent='COMP — '+selection.level+'-wise Category Comparison';
+ $('compTitle').textContent='COMP — '+selection.level+'-wise Category Faulty';
  $('compEntityHead').textContent=selection.level;
- $('compBaseHead').textContent=compData.basePeriod+' Total Faulty';
- $('compBaseAgeHead').textContent=compData.basePeriod+" Ageing Faulty ("+'>6 Month'+')';
  $('compCurrentHead').textContent=compData.currentPeriod+' Total Faulty';
  $('compCurrentAgeHead').textContent=compData.currentPeriod+' >6 Month Faulty*';
- $('compAgeingNote').textContent="Ageing criteria as in source COMP sheet: "+compData.basePeriod+" >6 Month for all categories; "+compData.currentPeriod+" >6 Month for all categories except LTMD (>1 Month).";
+ $('compAgeingNote').textContent='Only '+compData.currentPeriod+' data is displayed. Ageing: >6 Month for all categories except LTMD (>1 Month).';
  let context='Showing '+selection.level+'-wise data';
  if(s)context+=' for '+s;else if(d)context+=' for '+(DIVISION_NAMES[d]||d);else if(c&&c!=='__ZONE__')context+=' for '+circleLabel;else context+=' for Bhavnagar Zone';
- $('compStatus').textContent=context+' • '+compData.basePeriod+' vs '+compData.currentPeriod+' • Source: '+(compData.sourceFile||'COMP Excel')+' • Updated '+new Date(compData.updatedAt).toLocaleString('en-IN');
- if(!selection.items.length){$('compRows').innerHTML='<tr><td colspan="8" class="empty">No COMP rows found for the selected Circle / Division / Sub-Division.</td></tr>';return;}
+ $('compStatus').textContent=context+' • Showing '+compData.currentPeriod+' only • Source: '+(compData.sourceFile||'COMP Excel')+' • Updated '+new Date(compData.updatedAt).toLocaleString('en-IN');
+ if(!selection.items.length){$('compRows').innerHTML='<tr><td colspan="6" class="empty">No COMP rows found for the selected Circle / Division / Sub-Division.</td></tr>';return;}
  const entityName=x=>selection.level==='Circle'?(CIRCLE_NAMES[x.circle]||x.circle):selection.level==='Division'?(DIVISION_NAMES[x.division]||x.division):x.subDivision;
  const sorted=[...selection.items].sort((a,b)=>String(entityName(a)).localeCompare(String(entityName(b)),undefined,{numeric:true}));
  $('compRows').innerHTML=sorted.flatMap(item=>(item.categories||[]).map(cat=>{
-  const categoryLabel=cat.name==='LTMD'?'LTMD <small class="comp-age-note">(Oct >1 Month)</small>':E(cat.name);
-  return '<tr><td><b>'+E(entityName(item))+'</b></td><td>'+categoryLabel+'</td><td class="num">'+compDisplayNumber(cat.oldTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.oldAge,false)+'</td><td class="num">'+compDisplayNumber(cat.currentTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.currentAge,false)+'</td><td class="num">'+compDisplayNumber(cat.redTotal,true)+'</td><td class="num">'+compDisplayNumber(cat.redAge,true)+'</td></tr>';
+  const categoryLabel=cat.name==='LTMD'?'LTMD <small class="comp-age-note">(>1 Month)</small>':E(cat.name);
+  return '<tr><td><b>'+E(entityName(item))+'</b></td><td>'+categoryLabel+'</td><td class="num">'+compDisplayNumber(cat.currentTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.currentAge,false)+'</td><td class="num">'+compDisplayNumber(cat.redTotal,true)+'</td><td class="num">'+compDisplayNumber(cat.redAge,true)+'</td></tr>';
  })).join('');
 }
+
 function normalizeCompPayload(raw){
  if(!Array.isArray(raw))return raw;
  const [reportDate,basePeriod,currentPeriod,names,ageLabels,circleRows,divisionRows,subRows]=raw;
@@ -449,7 +447,7 @@ async function loadCompComparisonData(){
   renderCompComparison();
  }catch(err){
   compData=null;$('compStatus').textContent='COMP comparison could not load: '+err.message;
-  $('compRows').innerHTML='<tr><td colspan="8" class="empty">Upload a valid monthly COMP workbook in Admin Data Update.</td></tr>';
+  $('compRows').innerHTML='<tr><td colspan="6" class="empty">Upload a valid monthly COMP workbook in Admin Data Update.</td></tr>';
  }
 }
 
