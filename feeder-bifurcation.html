@@ -59,6 +59,16 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 </section>
 <section class="panel" style="margin-bottom:14px"><div class="table-head"><h2>Division-wise Summary</h2><span id="divisionCount" class="small"></span></div><div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th class="num">FB</th><th class="num">Approved</th><th class="num">Work Order</th><th class="num">Completed</th><th class="num">Charged</th><th class="num">Pending</th></tr></thead><tbody id="divisionRows"></tbody></table></div></section>
 <section class="panel"><div class="table-head"><h2>Sub-Division-wise Summary</h2><span id="subCount" class="small"></span></div><div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th>Sub-Division</th><th class="num">Total FB</th><th class="num">SKJY</th><th class="num">SI</th><th class="num">Prepared</th><th class="num">Approved</th><th class="num">Work Order</th><th class="num">In Progress</th><th class="num">Completed</th><th class="num">Charged</th><th class="num">Pending</th><th class="num">HT Line (km)</th><th class="num">Expenditure (₹ Lakh)</th></tr></thead><tbody id="subRows"></tbody></table></div></section>
+
+<section class="panel" id="faultyPendingPanel" style="margin-top:14px">
+ <div class="table-head"><h2>Category-wise Faulty Pending (COMP Sheet)</h2><span id="compPeriod" class="small">Upload F Comp workbook to load calculated values</span></div>
+ <div class="sub">Uses the cached/calculated values already present in the Excel Comp sheet. Total and ageing columns follow the sheet: &gt;6 Months, except LTMD &gt;1 Month.</div>
+ <div style="max-width:520px;margin:0 0 12px"><label for="compExcel" class="small">COMP Excel Workbook (.xlsx)</label><input id="compExcel" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
+ <div id="compSummary" class="table-wrap"><table><thead><tr><th>Category</th><th class="num">Faulty Pending</th><th class="num">Ageing Pending</th><th>Age Criteria</th></tr></thead><tbody id="compCategoryRows"><tr><td colspan="4">Select the COMP workbook to show its calculated data.</td></tr></tbody></table></div>
+ <div class="table-head" style="margin-top:16px"><h2>Sub-Division-wise Faulty Pending</h2><span id="compSubCount" class="small"></span></div>
+ <div class="table-wrap"><table class="status-table"><thead><tr><th>Circle</th><th>Division</th><th>Sub-Division</th><th class="num">RGP</th><th class="num">NRGP</th><th class="num">WW</th><th class="num">SL</th><th class="num">LTMD</th><th class="num">GLP</th><th class="num">AG</th><th class="num">TMP</th><th class="num">EVCS</th><th class="num">Total</th></tr></thead><tbody id="compSubRows"><tr><td colspan="13">Upload the COMP workbook to show Sub-Division-wise figures.</td></tr></tbody></table></div>
+ <div id="compStatus" class="small" style="margin-top:8px">This sheet contains Sub-Division-wise category totals, not individual feeder names.</div>
+</section>
 <section class="panel" id="existingFeederPanel" style="margin-top:14px">
  <div class="table-head"><h2>Existing Feeder-wise Status</h2><span id="existingFeederCount" class="small"></span></div>
  <div id="existingFeederContext" class="sub">All Bhavnagar Zone existing feeders. Select Circle, Division or Sub-Division to filter.</div>
@@ -185,6 +195,7 @@ function bar(label,value,max,green){
 }
 function render(){
  if(!DATA)return;
+ renderCompPending();
  const rows=selectedRows(),a=sums(rows);
  $('kTotal').textContent=fmt(a.total);$('kPrepared').textContent=fmt(a.prepared);$('kApproved').textContent=fmt(a.approved);$('kOrder').textContent=fmt(a.workOrder);
  $('kCompleted').textContent=fmt(a.completed);$('kCharged').textContent=fmt(a.charged);$('kPending').textContent=fmt(a.pending);$('kKm').textContent=dec(a.htKm)+' km';$('kExpense').textContent=dec(a.expenditure)+' Lakh';
@@ -243,6 +254,56 @@ async function loadData(){
  try{const res=await fetch(DATA_PATH+'?v='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('Data file not available');DATA=await res.json();if(DATA.rows.some(r=>!ZONE_CIRCLES.includes(r[0])))throw new Error('Non-zone circle data found.');refreshFilters();render();}
  catch(e){$('status').textContent='Data load failed: '+e.message;}
 }
+
+const COMP_CATEGORIES=[
+ {name:'RGP',total:6,aged:7,ageLabel:'>6 Months'},
+ {name:'NRGP',total:12,aged:13,ageLabel:'>6 Months'},
+ {name:'WW',total:18,aged:19,ageLabel:'>6 Months'},
+ {name:'SL',total:24,aged:25,ageLabel:'>6 Months'},
+ {name:'LTMD',total:30,aged:31,ageLabel:'>1 Month'},
+ {name:'GLP',total:36,aged:37,ageLabel:'>6 Months'},
+ {name:'AG',total:42,aged:43,ageLabel:'>6 Months'},
+ {name:'TMP',total:48,aged:49,ageLabel:'>6 Months'},
+ {name:'EVCS',total:54,aged:55,ageLabel:'>6 Months'}
+];
+const COMP_CIRCLES={AMRC:'AMRELI',BTDC:'BOTAD',BVNC:'BHAVNAGAR',SNRC:'SURENDRANAGAR'};
+const COMP_DIVISIONS={'AMR 1':'AMR-1','AMR 2':'AMR-2','SKD':'SKD','UNA':'UNA','GDH':'GADHADA','BTD':'BOTAD','CITY 1':'City-1','CITY 2':'City-2','RURAL':'Rural','MAHUVA':'Mahuva','PALITANA':'Palitana','SNR':'SNR','LIMBDI':'LBD',"D'DHRA":'DHG'};
+let COMP_DATA=null;
+function renderCompPending(){
+ if(!COMP_DATA)return;
+ const circle=$('circle').value,division=$('division').value,sub=$('subDivision').value,q=$('search').value.trim().toLowerCase();
+ const list=COMP_DATA.filter(r=>(!circle||r.circle===circle)&&(!division||r.division===division)&&(!sub||r.subDivision===sub)&&(!q||[r.circle,r.division,r.subDivision].join(' ').toLowerCase().includes(q)));
+ const sums=COMP_CATEGORIES.map(c=>({name:c.name,total:list.reduce((a,r)=>a+r.values[c.name].total,0),aged:list.reduce((a,r)=>a+r.values[c.name].aged,0),ageLabel:c.ageLabel}));
+ $('compCategoryRows').innerHTML=sums.map(x=>'<tr><td><b>'+esc(x.name)+'</b></td><td class="num">'+fmt(x.total)+'</td><td class="num">'+fmt(x.aged)+'</td><td>'+x.ageLabel+'</td></tr>').join('')+'<tr><td><b>TOTAL</b></td><td class="num"><b>'+fmt(sums.reduce((a,x)=>a+x.total,0))+'</b></td><td class="num"><b>'+fmt(sums.reduce((a,x)=>a+x.aged,0))+'</b></td><td>Category total</td></tr>';
+ $('compSubCount').textContent=list.length+' Sub-Divisions';
+ $('compSubRows').innerHTML=list.map(r=>'<tr><td>'+esc(CIRCLE_NAMES[r.circle]||r.circle)+'</td><td>'+esc(divisionLabel(r.division))+'</td><td class="subname">'+esc(subLabel(r.subDivision))+'</td>'+COMP_CATEGORIES.map(c=>'<td class="num" title="'+fmt(r.values[c.name].aged)+' '+c.ageLabel+'">'+fmt(r.values[c.name].total)+'</td>').join('')+'<td class="num"><b>'+fmt(COMP_CATEGORIES.reduce((a,c)=>a+r.values[c.name].total,0))+'</b></td></tr>').join('')||'<tr><td colspan="13">No Sub-Division records for selected filters.</td></tr>';
+ $('compPeriod').textContent="F Comp Oct'26 • "+list.length+" Sub-Divisions";
+ $('compStatus').textContent='Category values are read from the calculated Comp sheet. Sub-Division category figures show total pending; hover a category value to see its ageing count.';
+}
+async function loadCompExcel(file){
+ if(!file)return;
+ $('compStatus').textContent='Reading calculated values from Comp sheet…';
+ try{
+  const book=await XLSX.read(await file.arrayBuffer()),sheet=book.Sheets['Comp']?.__rows;
+  if(!sheet)throw new Error('Comp sheet not found.');
+  let circleCode='',divisionCode='';const out=[];
+  for(let i=3;i<118;i++){
+   const r=sheet[i]||[];
+   if(r[0]&&COMP_CIRCLES[String(r[0]).trim()])circleCode=String(r[0]).trim();
+   if(r[1]&&COMP_DIVISIONS[String(r[1]).trim()])divisionCode=String(r[1]).trim();
+   const subName=String(r[2]||'').trim(),scd=r[3];
+   if(!subName||scd==null||!/^\d+$/.test(String(scd)))continue;
+   const values={};
+   COMP_CATEGORIES.forEach(c=>values[c.name]={total:Number(r[c.total]||0),aged:Number(r[c.aged]||0)});
+   out.push({circle:COMP_CIRCLES[circleCode],division:COMP_DIVISIONS[divisionCode],subDivision:subName,values});
+  }
+  if(!out.length||out.some(r=>!r.circle||!r.division))throw new Error('Could not identify Sub-Division rows in Comp sheet.');
+  COMP_DATA=out;renderCompPending();
+  $('compStatus').textContent='Loaded '+out.length+' Sub-Divisions from '+file.name+'. Existing calculated values have been used without recalculating.';
+ }catch(e){COMP_DATA=null;$('compStatus').textContent='COMP file read failed: '+e.message;}
+}
+$('compExcel').addEventListener('change',e=>loadCompExcel(e.target.files[0]));
+
 function normHeader(v){return String(v==null?'':v).trim().toLowerCase().replace(/\s+/g,' ');}
 function isYes(v){return String(v==null?'':v).trim().toUpperCase()==='YES';}
 function number(v){let n=Number(String(v==null?'0':v).replace(/,/g,''));return Number.isFinite(n)?n:0;}
