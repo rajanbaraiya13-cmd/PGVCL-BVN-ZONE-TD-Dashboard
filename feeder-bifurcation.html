@@ -59,10 +59,10 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 </section>
 <section class="panel" style="margin-bottom:14px"><div class="table-head"><h2>Division-wise Summary</h2><span id="divisionCount" class="small"></span></div><div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th class="num">FB</th><th class="num">Approved</th><th class="num">Work Order</th><th class="num">Completed</th><th class="num">Charged</th><th class="num">Pending</th></tr></thead><tbody id="divisionRows"></tbody></table></div></section>
 <section class="panel"><div class="table-head"><h2>Sub-Division-wise Summary</h2><span id="subCount" class="small"></span></div><div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th>Sub-Division</th><th class="num">Total FB</th><th class="num">SKJY</th><th class="num">SI</th><th class="num">Prepared</th><th class="num">Approved</th><th class="num">Work Order</th><th class="num">In Progress</th><th class="num">Completed</th><th class="num">Charged</th><th class="num">Pending</th><th class="num">HT Line (km)</th><th class="num">Expenditure (₹ Lakh)</th></tr></thead><tbody id="subRows"></tbody></table></div></section>
-<section class="panel" id="existingFeederPanel" style="display:none;margin-top:14px">
- <div class="table-head"><h2>Existing Feeder Names — Selected Sub-Division</h2><span id="existingFeederCount" class="small"></span></div>
- <div id="existingFeederContext" class="sub"></div>
- <div class="table-wrap"><table class="status-table"><thead><tr><th>Existing Feeder Name</th><th>Scheme</th><th>Proposal Prepared</th><th>Project Approved</th><th>Work Order</th><th>In Progress</th><th>Work Completion Date</th><th>Date of Charging</th><th>New Feeder Name</th><th>Current Status</th></tr></thead><tbody id="existingFeederRows"></tbody></table></div>
+<section class="panel" id="existingFeederPanel" style="margin-top:14px">
+ <div class="table-head"><h2>Existing Feeder-wise Status</h2><span id="existingFeederCount" class="small"></span></div>
+ <div id="existingFeederContext" class="sub">All Bhavnagar Zone existing feeders. Select Circle, Division or Sub-Division to filter.</div>
+ <div class="table-wrap"><table class="status-table"><thead><tr><th>Circle</th><th>Division</th><th>Sub-Division</th><th>Existing Feeder Name</th><th>Scheme</th><th>Proposal Prepared</th><th>Project Approved</th><th>Work Order</th><th>In Progress</th><th>Work Completion Date</th><th>Date of Charging</th><th>New Feeder Name</th><th>Current Status</th></tr></thead><tbody id="existingFeederRows"></tbody></table></div>
 </section>
 <details class="admin"><summary>Weekly Excel Update — Feeder Bifurcation</summary>
 <p>દર અઠવાડિયે નવી <b>BVNZ FB Weekly.xlsx</b> file અહીં upload કરો. Excelના LIST sheetમાંથી માત્ર FB records અને Bhavnagar Zoneના ચાર circles લેવામાં આવશે. Dashboardમાં Circle → Division → Sub-Division પ્રમાણે aggregate data જ publish થશે. Feeder name/code અથવા વ્યક્તિગત વિગતો publish નહીં થાય.</p>
@@ -215,15 +215,21 @@ function currentStage(r){
  return 'Proposal Pending';
 }
 function renderExistingFeederList(){
- const sub=$('subDivision').value, panel=$('existingFeederPanel');
- if(!sub){panel.style.display='none';return;}
- panel.style.display='';
- const circle=$('circle').value,division=$('division').value,q=$('search').value.trim().toLowerCase();
- const list=(DATA.feeders||[]).filter(r=>r[2]===sub&&(!circle||r[0]===circle)&&(!division||r[1]===division)&&(!q||String(r[3]).toLowerCase().includes(q)));
- $('existingFeederContext').textContent=(circle?CIRCLE_NAMES[circle]+' • ':'')+(division?divisionLabel(division)+' • ':'')+subLabel(sub);
+ const sub=$('subDivision').value,circle=$('circle').value,division=$('division').value,q=$('search').value.trim().toLowerCase();
+ const panel=$('existingFeederPanel');panel.style.display='';
+ const list=(DATA.feeders||[]).filter(r=>
+  (!circle||r[0]===circle)&&(!division||r[1]===division)&&(!sub||r[2]===sub)&&
+  (!q||[r[0],r[1],r[2],r[3],r[4]].join(' ').toLowerCase().includes(q))
+ ).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[2].localeCompare(b[2])||a[3].localeCompare(b[3]));
+ const context=[];
+ if(circle)context.push(CIRCLE_NAMES[circle]||circle);
+ else context.push('Bhavnagar Zone');
+ if(division)context.push(divisionLabel(division));
+ if(sub)context.push(subLabel(sub));
+ $('existingFeederContext').textContent=context.join(' • ')+' • Existing feeders with current progress';
  const charged=list.filter(r=>!!r[10]).length,completed=list.filter(r=>!!r[9]).length;
  $('existingFeederCount').textContent=list.length+' existing feeders • '+completed+' completed • '+charged+' charged';
- $('existingFeederRows').innerHTML=list.map(r=>'<tr><td class="subname">'+esc(r[3])+'</td><td>'+esc(r[4])+'</td><td>'+stagePill(r[5],'Yes')+'</td><td>'+stagePill(r[6],'Yes')+'</td><td>'+stagePill(r[7],'Issued')+'</td><td>'+stagePill(r[8],'Yes')+'</td><td>'+(r[9]?'<span class="status-pill done">'+esc(r[9])+'</span>':'<span class="status-pill pending">Pending</span>')+'</td><td>'+(r[10]?'<span class="status-pill done">'+esc(r[10])+'</span>':'<span class="status-pill pending">Pending</span>')+'</td><td>'+esc(r[11]||'—')+'</td><td><span class="status-pill current">'+esc(currentStage(r))+'</span></td></tr>').join('')||'<tr><td colspan="10" class="empty">No existing feeder names found for this Sub-Division.</td></tr>';
+ $('existingFeederRows').innerHTML=list.map(r=>'<tr><td>'+esc(CIRCLE_NAMES[r[0]]||r[0])+'</td><td>'+esc(divisionLabel(r[1]))+'</td><td>'+esc(subLabel(r[2]))+'</td><td class="subname">'+esc(r[3])+'</td><td>'+esc(r[4])+'</td><td>'+stagePill(r[5],'Yes')+'</td><td>'+stagePill(r[6],'Yes')+'</td><td>'+stagePill(r[7],'Issued')+'</td><td>'+stagePill(r[8],'Yes')+'</td><td>'+(r[9]?'<span class="status-pill done">'+esc(r[9])+'</span>':'<span class="status-pill pending">Pending</span>')+'</td><td>'+(r[10]?'<span class="status-pill done">'+esc(r[10])+'</span>':'<span class="status-pill pending">Pending</span>')+'</td><td>'+esc(r[11]||'—')+'</td><td><span class="status-pill current">'+esc(currentStage(r))+'</span></td></tr>').join('')||'<tr><td colspan="13" class="empty">No existing feeders found for the selected filters.</td></tr>';
 }
 function exportCsv(){
  const rows=selectedRows(),header=['Circle','Division','Sub-Division','Total FB','SKJY','SI','Proposal Prepared','Project Approved','Work Order','Work In Progress','Work Completed','Charged','HT Line KM','Expenditure Lakh'];
