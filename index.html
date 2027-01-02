@@ -186,6 +186,16 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
   <div><label for="adminToken">GitHub Fine-grained Token</label><input id="adminToken" type="password" autocomplete="off" placeholder="Paste your GitHub token here"></div>
  </div>
  <div class="admin-actions"><button type="button" id="publishBtn" class="refresh-btn" onclick="(function(b){var st=document.getElementById('publishStatus');if(st)st.textContent='Click received. Checking upload function...';if(typeof window.publishNewWorkbook!=='function'){if(st)st.textContent='Click received, but upload function is not available. Reload the page and try again.';return;}window.publishNewWorkbook();})(this)">Upload &amp; Publish New Data</button><span id="publishStatus" class="status">This updates the shared data for everyone using this Dashboard.</span></div>
+ <hr style="border:0;border-top:1px solid #dbe5ee;margin:16px 0">
+ <h3 style="color:#123b5d;margin:0 0 8px">Monthly COMP — Category-wise Comparison Update</h3>
+ <div class="admin-instructions">દર મહિને નવી Comparison Excel (.xlsx) અહીં upload કરો. ફક્ત <b>Comp</b> sheetમાંથી Circle, Division અને Sub-Divisionના comparison totals publish થશે. Cur/Marની customer-level sheets publish થતી નથી. ઉપર દાખલ કરેલો એ જ GitHub Token વાપરાશે.</div>
+ <div class="admin-grid"><div><label for="compExcel">Monthly COMP Excel Workbook (.xlsx)</label><input id="compExcel" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div></div>
+ <div class="admin-actions">
+  <button type="button" id="compPreviewBtn" class="refresh-btn">Read &amp; Preview COMP Excel</button>
+  <button type="button" id="compPublishBtn" class="refresh-btn" disabled>Upload &amp; Publish COMP Data</button>
+  <span id="compPublishStatus" class="status">Choose this month's COMP workbook.</span>
+ </div>
+ <div id="compPreviewText" class="hint">No COMP Excel selected yet.</div>
  <div class="hint">Create your token: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained Tokens</a>. Choose only this repository and set Contents to Read and write. Never share your token or place it in a screenshot.</div>
 </details>
 <section class="card controls">
@@ -206,6 +216,18 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 </section>
 <div class="two">
 <section class="card"><h2>Category-wise % T&D and MUS</h2><div class="scroll category-scroll"><table><thead><tr><th rowspan="2">Category</th><th rowspan="2">Fdrs</th><th colspan="4">% T&D</th><th colspan="4">MUS (Units)</th></tr><tr><th id="marMonthHead">Mar'26</th><th id="prevYearMonthHead">Oct-25</th><th id="curMonthHead">Oct-26</th><th>Incr</th><th>Mar'26</th><th>Oct-25</th><th id="curMusHead">Oct-26</th><th>Incr</th></tr></thead><tbody id="categoryRows"><tr><td colspan="10" class="empty">Upload Excel to view data</td></tr></tbody></table></div></section>
+<section class="card" id="compComparisonPanel">
+ <h2 id="compTitle">COMP — Category-wise Comparison</h2>
+ <div class="hint" id="compStatus">Loading monthly COMP comparison data…</div>
+ <div class="scroll category-scroll" style="margin-top:10px">
+  <table><thead><tr>
+   <th id="compEntityHead">Circle</th><th>Category</th><th>Ageing Criteria</th>
+   <th id="compBaseHead">Mar'26 Total</th><th id="compBaseAgeHead">Mar'26 Age</th>
+   <th id="compCurrentHead">Oct'26 Total</th><th id="compCurrentAgeHead">Oct'26 Age</th>
+   <th>Red % Total</th><th>Red % Ageing</th>
+  </tr></thead><tbody id="compRows"><tr><td colspan="9" class="empty">Loading COMP comparison data…</td></tr></tbody></table>
+ </div>
+</section>
 <section class="card"><h2>Status of FLZ <small id="flzSnapshotLabel" style="font-size:11px;font-weight:normal;color:#64748b"></small></h2><div class="statgrid"><div class="stat"><span>Faulty</span><b id="sFaulty">—</b></div><div class="stat"><span>Lock</span><b id="sLock">—</b></div><div class="stat"><span>Zero</span><b id="sZero">—</b></div></div>
 <h2 id="topMusTitle">High MUS Loss Feeders – Highest Loss First</h2><div class="scroll top-scroll"><table><thead><tr><th>Rank</th><th id="topDivisionHead">Division</th><th id="topSdnHead">Sub-Division</th><th>Name of Feeder</th><th>Cat</th><th>MUS</th><th>T&D</th><th>FLZ %</th><th>Total Cons.</th><th>Total FLZ</th></tr></thead><tbody id="topRows"><tr><td colspan="10" class="empty">No data</td></tr></tbody></table></div></section>
 </div>
@@ -300,7 +322,7 @@ const XLSX = {
 <script>
 const CIRCLE_NAMES={AMRC:'Amreli',BTDC:'Botad',BVNC:'Bhavnagar',SNRC:'Surendranagar'};
 const DIVISION_NAMES={'AMR 1':'Amreli 1','AMR 2':'Amreli 2','SKD':"S'kundla",'UNA':'Una','BTD':'Botad Dvn','GDH':'Gadhada','CITY 1':'BVN City 1','CITY 2':'BVN City 2','MAHUVA':'Mahuva','PALITANA':'Palitana','RURAL':'BVN Rural',"D'DHRA":"D'dhra",'LIMBDI':'Limbdi','SNR':"S'nagar Dvn"};
-const $=id=>document.getElementById(id), M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let rows=[],feeders=[],book,flzChart=null;
+const $=id=>document.getElementById(id), M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let rows=[],feeders=[],book,flzChart=null,compData=null,pendingCompPayload=null;
 const N=v=>{if(v===null||v===undefined||v===''||v==='-')return null;let n=Number(v);return Number.isFinite(n)?n:null};
 const F=(v,d=2)=>v===null||v===undefined?'—':Number(v).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -341,6 +363,73 @@ function feederSnapshotFor(year,month){
  const snapshots={'2025-10':{label:'Oct-25',mus:'musOct25',td:'tdOct25'},'2026-10':{label:'Oct-26',mus:'musOct26',td:'tdOct26'}};
  return snapshots[key]||null;
 }
+
+function compDisplayNumber(v,isPct){
+ if(v===null||v===undefined||v===''||v==='-')return '—';
+ const n=Number(v);if(!Number.isFinite(n))return E(v);
+ if(isPct)return (n*100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+ return n.toLocaleString('en-IN',{maximumFractionDigits:2});
+}
+function compEntitySelection(){
+ const c=$('circle').value,d=$('division').value,s=$('sdn').value;
+ if(!compData)return {level:'Circle',items:[]};
+ if(s){
+  const candidates=rows.filter(x=>x.sdn===s&&(!d||x.division===d)&&matchesCircle(x,c));
+  const code=candidates.length?String(candidates[0].code):'';
+  let item=compData.subDivisions.find(x=>code&&String(x.code)===code);
+  if(!item){
+   const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+   item=compData.subDivisions.find(x=>(!c||c==='__ZONE__'||x.circle===c)&&(!d||x.division===d)&&norm(x.subDivision)===norm(s));
+  }
+  return {level:'Sub-Division',items:item?[item]:[]};
+ }
+ if(d){
+  const targetCircles=c&&c!=='__ZONE__'?[c]:Array.from(new Set(rows.filter(x=>x.division===d).map(x=>x.circle)));
+  return {level:'Sub-Division',items:compData.subDivisions.filter(x=>x.division===d&&targetCircles.includes(x.circle))};
+ }
+ if(c&&c!=='__ZONE__')return {level:'Division',items:compData.divisions.filter(x=>x.circle===c)};
+ return {level:'Circle',items:compData.circles};
+}
+function renderCompComparison(){
+ if(!compData){
+  $('compStatus').textContent='Monthly COMP data is not available yet. Upload the COMP workbook in Admin Data Update.';
+  $('compRows').innerHTML='<tr><td colspan="9" class="empty">COMP comparison data not available</td></tr>';return;
+ }
+ const selection=compEntitySelection(),c=$('circle').value,d=$('division').value,s=$('sdn').value;
+ const circleLabel=c==='__ZONE__'?'Bhavnagar Zone':(CIRCLE_NAMES[c]||c);
+ $('compTitle').textContent='COMP — '+selection.level+'-wise Category Comparison';
+ $('compEntityHead').textContent=selection.level;
+ $('compBaseHead').textContent=compData.basePeriod+' Total';
+ $('compBaseAgeHead').textContent=compData.basePeriod+' Age';
+ $('compCurrentHead').textContent=compData.currentPeriod+' Total';
+ $('compCurrentAgeHead').textContent=compData.currentPeriod+' Age';
+ let context='Showing '+selection.level+'-wise data';
+ if(s)context+=' for '+s;else if(d)context+=' for '+(DIVISION_NAMES[d]||d);else if(c&&c!=='__ZONE__')context+=' for '+circleLabel;else context+=' for Bhavnagar Zone';
+ $('compStatus').textContent=context+' • '+compData.basePeriod+' vs '+compData.currentPeriod+' • Source: '+(compData.sourceFile||'COMP Excel')+' • Updated '+new Date(compData.updatedAt).toLocaleString('en-IN');
+ if(!selection.items.length){$('compRows').innerHTML='<tr><td colspan="9" class="empty">No COMP rows found for the selected Circle / Division / Sub-Division.</td></tr>';return;}
+ const entityName=x=>selection.level==='Circle'?(CIRCLE_NAMES[x.circle]||x.circle):selection.level==='Division'?(DIVISION_NAMES[x.division]||x.division):x.subDivision;
+ const sorted=[...selection.items].sort((a,b)=>String(entityName(a)).localeCompare(String(entityName(b)),undefined,{numeric:true}));
+ $('compRows').innerHTML=sorted.flatMap(item=>(item.categories||[]).map(cat=>{
+  const age=(cat.oldAgeLabel||'>6 Month')+' / '+(cat.currentAgeLabel||'>6 Month')+' / '+(cat.redAgeLabel||'>6 Month');
+  return '<tr><td><b>'+E(entityName(item))+'</b></td><td>'+E(cat.name)+'</td><td>'+E(age)+'</td><td class="num">'+compDisplayNumber(cat.oldTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.oldAge,false)+'</td><td class="num">'+compDisplayNumber(cat.currentTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.currentAge,false)+'</td><td class="num">'+compDisplayNumber(cat.redTotal,true)+'</td><td class="num">'+compDisplayNumber(cat.redAge,true)+'</td></tr>';
+ })).join('');
+}
+async function loadCompComparisonData(){
+ try{
+  const response=await fetch('./data/comp_comparison.json.gz?v='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('COMP data file is not available ('+response.status+').');
+  const compressed=new Uint8Array(await response.arrayBuffer());
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+  compData=JSON.parse(await new Response(stream).text());
+  if(!Array.isArray(compData.circles)||!Array.isArray(compData.divisions)||!Array.isArray(compData.subDivisions))throw new Error('COMP data format is invalid.');
+  if(compData.circles.some(x=>!['AMRC','BTDC','BVNC','SNRC'].includes(x.circle)))throw new Error('COMP data includes a circle outside Bhavnagar Zone.');
+  renderCompComparison();
+ }catch(err){
+  compData=null;$('compStatus').textContent='COMP comparison could not load: '+err.message;
+  $('compRows').innerHTML='<tr><td colspan="9" class="empty">Upload a valid monthly COMP workbook in Admin Data Update.</td></tr>';
+ }
+}
+
 function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle').value,d=$('division').value,s=$('sdn').value;
  const hierarchyRows=rows.filter(x=>x.month===Number($('month').value)&&x.year===Number($('year').value)&&matchesCircle(x,c)&&(!d||x.division===d));
  const allowedCodes=new Set(hierarchyRows.map(x=>String(x.code)));
@@ -437,6 +526,7 @@ function render(){if(!rows.length)return;let selected=filteredRows(),c=$('circle
  $('feederSdnHead').style.display=showSubDivision?'':'none';
  const feederColumnCount=23+(showDivision?1:0)+(showSubDivision?1:0);
  $('feederRows').innerHTML=ff.map((x,i)=>{let flz=x.faulty+x.lock+x.zero;let hierarchyCells=(showDivision?`<td>${E(DIVISION_NAMES[x.division]||x.division||'—')}</td>`:'')+(showSubDivision?`<td>${E(x.sdn||'—')}</td>`:'');return `<tr><td>${i+1}</td>${hierarchyCells}<td><b>${E(x.name)}</b></td><td>${E(x.cat)}</td><td class="num">${F(x.sentMar)}</td><td class="num">${F(x.soldMar)}</td><td class="num">${F(x.musMar)}</td><td class="num">${F(x.tdMar)}%</td><td class="num">${F(x.sentOct25)}</td><td class="num">${F(x.soldOct25)}</td><td class="num">${F(x.musOct25)}</td><td class="num">${F(x.tdOct25)}%</td><td class="num">${F(x.sentOct26)}</td><td class="num">${F(x.soldOct26)}</td><td class="num">${F(x.musOct26)}</td><td class="num">${F(x.tdOct26)}%</td><td class="num">${F(x.tdOct26!==null&&x.tdOct25!==null?x.tdOct26-x.tdOct25:null)}%</td><td class="num">${F(x.tdOct26!==null&&x.tdMar!==null?x.tdOct26-x.tdMar:null)}%</td><td class="num">${F(x.faulty,0)}</td><td class="num">${F(x.lock,0)}</td><td class="num">${F(x.zero,0)}</td><td class="num">${F(x.total,0)}</td><td class="num">${F(flz,0)}</td><td class="num">${F(x.total?flz/x.total*100:null)}%</td></tr>`}).join('')||`<tr><td colspan="${feederColumnCount}" class="empty">No feeder records for selected filter</td></tr>`;
+ renderCompComparison();
 }
 
 window.addEventListener('resize',()=>{clearTimeout(window.__pgvclResizeTimer);window.__pgvclResizeTimer=setTimeout(()=>{if(rows.length)render()},180)});
@@ -470,6 +560,7 @@ async function loadSharedWorkbook(){
   });
   book={Sheets:{Data:{__rows:fullData},'Feeder List':{__rows:dataset['Feeder List']}}};
   load(book);$('loadstatus').textContent='Shared workbook data refreshed successfully for all officers.';
+  loadCompComparisonData();
  }catch(err){$('loadstatus').textContent='Shared dashboard data could not load: '+err.message;}
  finally{if(btn){btn.disabled=false;btn.textContent='↻ Refresh Data';}}
 }
@@ -481,6 +572,97 @@ async function githubApi(path,token,options={}){
  if(!response.ok)throw new Error(result.message||('GitHub API error '+response.status));
  return result;
 }
+
+function compRawValue(v){
+ if(v===undefined||v===null||v==='')return null;
+ if(typeof v==='number')return v;
+ const s=String(v).trim();if(!s||s==='-')return '-';
+ const n=Number(s);return Number.isFinite(n)?n:s;
+}
+function compPeriodLabel(v){
+ if(typeof v==='number'&&v>20000){
+  const d=new Date(Date.UTC(1899,11,30)+v*86400000);
+  return M[d.getUTCMonth()]+"'"+String(d.getUTCFullYear()).slice(-2);
+ }
+ return String(v||'').trim().replace(/’/g,"'");
+}
+function compPeriodDate(label){
+ const m=String(label||'').match(/^([A-Za-z]{3})'?(\\d{2,4})$/);
+ if(!m)return new Date().toISOString().slice(0,10);
+ const mi=M.findIndex(x=>x.toLowerCase()===m[1].toLowerCase()),yr=Number(m[2])<100?2000+Number(m[2]):Number(m[2]);
+ return yr+'-'+String(mi+1).padStart(2,'0')+'-01';
+}
+function compCategoriesForRow(row,headerRow,subHeaderRow){
+ const starts=[4,10,16,22,28,34,40,46,52,58],cats=[];
+ for(const start of starts){
+  cats.push({name:String(headerRow[start]||'').trim(),
+   oldTotal:compRawValue(row[start]),oldAge:compRawValue(row[start+1]),
+   currentTotal:compRawValue(row[start+2]),currentAge:compRawValue(row[start+3]),
+   redTotal:compRawValue(row[start+4]),redAge:compRawValue(row[start+5]),
+   oldAgeLabel:String(subHeaderRow[start+1]||'>6 Month').trim(),
+   currentAgeLabel:String(subHeaderRow[start+3]||'>6 Month').trim(),
+   redAgeLabel:String(subHeaderRow[start+5]||'>6 Month').trim()});
+ }
+ return cats;
+}
+async function parseCompWorkbook(file){
+ if(!file||!file.name.toLowerCase().endsWith('.xlsx'))throw new Error('Please select the monthly COMP .xlsx workbook.');
+ $('compPublishStatus').textContent='Reading Comp sheet from Excel…';
+ const workbook=await XLSX.read(await file.arrayBuffer()),matrix=workbook.Sheets.Comp?.__rows||[];
+ if(matrix.length<10)throw new Error('Required "Comp" sheet is missing or has too few rows.');
+ const header=matrix[0]||[],periods=matrix[1]||[],ageHeaders=matrix[2]||[];
+ const basePeriod=compPeriodLabel(periods[4]),currentPeriod=compPeriodLabel(periods[6]);
+ if(!basePeriod||!currentPeriod)throw new Error('The Comp sheet period headers could not be read.');
+ const allowed=new Set(['AMRC','BTDC','BVNC','SNRC']);
+ let currentCircle='',currentDivision='';const circles=[],divisions=[],subDivisions=[];
+ for(let i=3;i<Math.min(matrix.length,119);i++){
+  const row=matrix[i]||[],a=String(row[0]||'').trim(),b=String(row[1]||'').trim(),sub=String(row[2]||'').trim(),code=String(row[3]||'').trim();
+  if(allowed.has(a)){currentCircle=a;currentDivision='';}
+  if(b&&!/TOTAL$/i.test(b))currentDivision=b;
+  if(!currentCircle||!code)continue;
+  const categories=compCategoriesForRow(row,header,ageHeaders);
+  if(sub&&currentDivision)subDivisions.push({circle:currentCircle,division:currentDivision,subDivision:sub,code,categories});
+  else if(b&&/TOTAL$/i.test(b))divisions.push({circle:currentCircle,division:b.replace(/\\s+TOTAL$/i,'').trim(),code,categories});
+  else if(/CO\\s+TOTAL$/i.test(a))circles.push({circle:currentCircle,code,categories});
+ }
+ if(circles.length!==4||!divisions.length||!subDivisions.length)throw new Error('The Comp sheet does not contain all Bhavnagar Zone circle/division/sub-division summary records.');
+ const valid=[...circles,...divisions,...subDivisions].every(x=>['AMRC','BTDC','BVNC','SNRC'].includes(x.circle)&&Array.isArray(x.categories)&&x.categories.length===10);
+ if(!valid)throw new Error('COMP workbook validation failed. Check Circle and category columns.');
+ return {sourceFile:file.name,reportDate:compPeriodDate(currentPeriod),updatedAt:new Date().toISOString(),zone:'Bhavnagar Zone',basePeriod,currentPeriod,
+  categories:[4,10,16,22,28,34,40,46,52,58].map(i=>String(header[i]||'').trim()),circles,divisions,subDivisions,
+  recordCounts:{circles:circles.length,divisions:divisions.length,subDivisions:subDivisions.length}};
+}
+async function previewCompWorkbook(){
+ $('compPublishBtn').disabled=true;pendingCompPayload=null;
+ try{
+  const payload=await parseCompWorkbook($('compExcel').files[0]);
+  pendingCompPayload=payload;
+  $('compPreviewText').textContent='Periods: '+payload.basePeriod+' vs '+payload.currentPeriod+' • Circles: '+payload.recordCounts.circles+' • Divisions: '+payload.recordCounts.divisions+' • Sub-Divisions: '+payload.recordCounts.subDivisions+' • Categories: '+payload.categories.join(', ');
+  $('compPublishStatus').textContent='COMP Excel read successfully. Check periods and hierarchy counts, then publish.';
+  $('compPublishBtn').disabled=false;
+ }catch(err){$('compPublishStatus').textContent='COMP Excel read failed: '+err.message;$('compPreviewText').textContent='';}
+}
+async function publishCompWorkbook(){
+ const btn=$('compPublishBtn'),status=$('compPublishStatus'),token=$('adminToken').value.trim();btn.disabled=true;
+ try{
+  if(!pendingCompPayload)throw new Error('First click Read & Preview COMP Excel.');
+  if(!token)throw new Error('Enter the GitHub Fine-grained Token in the field above.');
+  status.textContent='Compressing monthly COMP comparison data…';
+  const zipped=await new Response(new Blob([JSON.stringify(pendingCompPayload)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const encoded=bytesToBase64(new Uint8Array(zipped));
+  const blob=await githubApi('/git/blobs',token,{method:'POST',body:JSON.stringify({content:encoded,encoding:'base64'})});
+  const ref=await githubApi('/git/ref/heads/main',token,{method:'GET'});
+  const parent=await githubApi('/git/commits/'+ref.object.sha,token,{method:'GET'});
+  const tree=await githubApi('/git/trees',token,{method:'POST',body:JSON.stringify({base_tree:parent.tree.sha,tree:[{path:'data/comp_comparison.json.gz',mode:'100644',type:'blob',sha:blob.sha}]})});
+  const commit=await githubApi('/git/commits',token,{method:'POST',body:JSON.stringify({message:'Monthly COMP comparison update – '+pendingCompPayload.currentPeriod,tree:tree.sha,parents:[ref.object.sha]})});
+  await githubApi('/git/refs/heads/main',token,{method:'PATCH',body:JSON.stringify({sha:commit.sha,force:false})});
+  compData=pendingCompPayload;pendingCompPayload=null;renderCompComparison();
+  status.textContent='COMP data published successfully for all officers. Period: '+compData.basePeriod+' vs '+compData.currentPeriod+'.';
+  $('compPreviewText').textContent='';$('compExcel').value='';$('adminToken').value='';
+ }catch(err){status.textContent='COMP publish failed: '+err.message;}
+ finally{$('compPublishBtn').disabled=!pendingCompPayload;$('adminToken').value='';}
+}
+
 function bytesToBase64(bytes){
  let binary='';
  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
@@ -535,6 +717,8 @@ async function publishNewWorkbook(){
 }
 window.publishNewWorkbook=publishNewWorkbook;
 
+$('compPreviewBtn').addEventListener('click',previewCompWorkbook);
+$('compPublishBtn').addEventListener('click',publishCompWorkbook);
 $('refreshBtn').addEventListener('click',loadSharedWorkbook);
 loadSharedWorkbook();
 </script>
