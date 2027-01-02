@@ -183,7 +183,11 @@ function options(el,values,label,formatter){
  el.innerHTML='<option value="">'+esc(label)+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(formatter?formatter(v):v)+'</option>').join('');
 }
 function refreshFilters(){
- const c=$('circle').value,oldD=$('division').value,oldS=$('subDivision').value;
+ const circleSelect=$('circle'),oldC=circleSelect.value,oldD=$('division').value,oldS=$('subDivision').value;
+ const availableCircles=ZONE_CIRCLES.filter(code=>DATA.rows.some(r=>r[0]===code));
+ options(circleSelect,availableCircles,'Bhavnagar Zone — All Circles',code=>CIRCLE_NAMES[code]||code);
+ if(availableCircles.includes(oldC))circleSelect.value=oldC;
+ const c=circleSelect.value;
  const ds=[...new Set(DATA.rows.filter(r=>!c||r[0]===c).map(r=>r[1]))].sort();
  options($('division'),ds,'All Divisions',divisionLabel);if(ds.includes(oldD))$('division').value=oldD;
  const d=$('division').value,ss=[...new Set(DATA.rows.filter(r=>(!c||r[0]===c)&&(!d||r[1]===d)).map(r=>r[2]))].sort();
