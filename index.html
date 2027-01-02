@@ -414,6 +414,23 @@ function renderCompComparison(){
   return '<tr><td><b>'+E(entityName(item))+'</b></td><td>'+E(cat.name)+'</td><td>'+E(age)+'</td><td class="num">'+compDisplayNumber(cat.oldTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.oldAge,false)+'</td><td class="num">'+compDisplayNumber(cat.currentTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.currentAge,false)+'</td><td class="num">'+compDisplayNumber(cat.redTotal,true)+'</td><td class="num">'+compDisplayNumber(cat.redAge,true)+'</td></tr>';
  })).join('');
 }
+function normalizeCompPayload(raw){
+ if(!Array.isArray(raw))return raw;
+ const [reportDate,basePeriod,currentPeriod,names,ageLabels,circleRows,divisionRows,subRows]=raw;
+ const makeCategories=values=>names.map((name,i)=>{
+  const v=values[i]||[];
+  const ages=ageLabels[i]||['>6 Month','>6 Month','>6 Month'];
+  return {name,oldTotal:v[0]??null,oldAge:v[1]??null,currentTotal:v[2]??null,currentAge:v[3]??null,redTotal:v[4]??null,redAge:v[5]??null,
+   oldAgeLabel:ages[0],currentAgeLabel:ages[1],redAgeLabel:ages[2]};
+ });
+ return {
+  sourceFile:"F Comp Oct'26.xlsx",reportDate,updatedAt:"2027-01-02T00:00:00+05:30",zone:"Bhavnagar Zone",basePeriod,currentPeriod,categories:names,
+  circles:circleRows.map(x=>({circle:x[0],code:x[1],categories:makeCategories(x[2])})),
+  divisions:divisionRows.map(x=>({circle:x[0],division:x[1],code:x[2],categories:makeCategories(x[3])})),
+  subDivisions:subRows.map(x=>({circle:x[0],division:x[1],subDivision:x[2],code:x[3],categories:makeCategories(x[4])})),
+  recordCounts:{circles:circleRows.length,divisions:divisionRows.length,subDivisions:subRows.length}
+ };
+}
 async function loadCompComparisonData(){
  try{
   const response=await fetch('./data/comp_comparison.json.gz.b64?v='+Date.now(),{cache:'no-store'});
@@ -421,7 +438,8 @@ async function loadCompComparisonData(){
   const encoded=(await response.text()).trim();
   const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-  compData=JSON.parse(await new Response(stream).text());
+  const rawComp=JSON.parse(await new Response(stream).text());
+  compData=normalizeCompPayload(rawComp);
   if(!Array.isArray(compData.circles)||!Array.isArray(compData.divisions)||!Array.isArray(compData.subDivisions))throw new Error('COMP data format is invalid.');
   if(compData.circles.length!==4||compData.divisions.length!==14||compData.subDivisions.length!==97)throw new Error('COMP hierarchy record counts do not match the Bhavnagar Zone workbook.');
   if(compData.circles.some(x=>!['AMRC','BTDC','BVNC','SNRC'].includes(x.circle)))throw new Error('COMP data includes a circle outside Bhavnagar Zone.');
@@ -624,24 +642,29 @@ async function parseCompWorkbook(file){
  const basePeriod=compPeriodLabel(periods[4]),currentPeriod=compPeriodLabel(periods[6]);
  if(!basePeriod||!currentPeriod)throw new Error('The Comp sheet period headers could not be read.');
  const allowed=new Set(['AMRC','BTDC','BVNC','SNRC']);
- let currentCircle='',currentDivision='';const circles=[],divisions=[],subDivisions=[];
+ const divisionCodeMap={"G'DHADA":"GDH","BOTAD":"BTD"};
+ let currentCircle='',currentDivision='';
+ const circles=[],divisions=[],subDivisions=[];
  for(let i=3;i<Math.min(matrix.length,119);i++){
   const row=matrix[i]||[],a=String(row[0]||'').trim(),b=String(row[1]||'').trim(),sub=String(row[2]||'').trim(),code=String(row[3]||'').trim();
   if(allowed.has(a)){currentCircle=a;currentDivision='';}
-  if(b&&!/TOTAL$/i.test(b))currentDivision=b;
+  if(b&&!/TOTAL$/i.test(b))currentDivision=divisionCodeMap[b]||b;
   if(!currentCircle||!code)continue;
   const categories=compCategoriesForRow(row,header,ageHeaders);
   if(sub&&currentDivision)subDivisions.push({circle:currentCircle,division:currentDivision,subDivision:sub,code,categories});
-  else if(b&&/TOTAL$/i.test(b))divisions.push({circle:currentCircle,division:b.replace(/\\s+TOTAL$/i,'').trim(),code,categories});
-  else if(/CO\\s+TOTAL$/i.test(a))circles.push({circle:currentCircle,code,categories});
+  else if(b&&/TOTAL$/i.test(b)){
+   const label=b.replace(/\s+TOTAL$/i,'').trim();
+   divisions.push({circle:currentCircle,division:divisionCodeMap[label]||label,code,categories});
+  }else if(/CO\s+TOTAL$/i.test(a))circles.push({circle:currentCircle,code,categories});
  }
- if(circles.length!==4||!divisions.length||!subDivisions.length)throw new Error('The Comp sheet does not contain all Bhavnagar Zone circle/division/sub-division summary records.');
- const valid=[...circles,...divisions,...subDivisions].every(x=>['AMRC','BTDC','BVNC','SNRC'].includes(x.circle)&&Array.isArray(x.categories)&&x.categories.length===10);
+ if(circles.length!==4||divisions.length!==14||subDivisions.length!==97)throw new Error('Expected 4 circles, 14 divisions and 97 sub-divisions; found '+circles.length+', '+divisions.length+', '+subDivisions.length+'.');
+ const valid=[...circles,...divisions,...subDivisions].every(x=>allowed.has(x.circle)&&Array.isArray(x.categories)&&x.categories.length===10);
  if(!valid)throw new Error('COMP workbook validation failed. Check Circle and category columns.');
  return {sourceFile:file.name,reportDate:compPeriodDate(currentPeriod),updatedAt:new Date().toISOString(),zone:'Bhavnagar Zone',basePeriod,currentPeriod,
-  categories:[4,10,16,22,28,34,40,46,52,58].map(i=>String(header[i]||'').trim()),circles,divisions,subDivisions,
-  recordCounts:{circles:circles.length,divisions:divisions.length,subDivisions:subDivisions.length}};
+  categories:[4,10,16,22,28,34,40,46,52,58].map(i=>String(header[i]||'').trim()),
+  circles,divisions,subDivisions,recordCounts:{circles:circles.length,divisions:divisions.length,subDivisions:subDivisions.length}};
 }
+
 async function previewCompWorkbook(){
  $('compPublishBtn').disabled=true;pendingCompPayload=null;
  try{
