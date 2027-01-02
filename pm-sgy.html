@@ -46,7 +46,7 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 <div class="kpi"><div class="label">Pending More Than 6 Days</div><div id="over6" class="value">—</div><div class="note">More than 6 days</div></div>
 <div class="kpi"><div class="label">Total Proposed Capacity</div><div id="capacity" class="value">—</div><div class="note">kW across filtered applications</div></div>
 </section>
-<div id="statusStrip" class="status-strip">Loading Bhavnagar Zone PM-SGY data…</div>
+<div id="statusStrip" class="status-strip">Loading Bhavnagar Zone PMSG: MBY data…</div>
 <section class="grid">
 <div class="panel"><h2>Circle-wise Pending Applications</h2><div class="sub">Pending application count by circle</div><div id="circleBars" class="bars"></div></div>
 <div class="panel"><h2>Pending Ageing</h2><div class="sub">Application count by pending days</div><div id="ageBars" class="bars"></div></div>
@@ -70,11 +70,11 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
  <div class="table-head"><h2>State Subsidy — Sub-Division-wise</h2><span id="stateSubCount" class="small-note"></span></div>
  <div class="table-wrap"><table><thead><tr><th>Circle</th><th>Division</th><th>Sub-Division</th><th class="num">Pending Verification</th></tr></thead><tbody id="stateSubRows"></tbody></table></div>
 </section>
-<details class="admin"><summary>Daily Excel Update — PM-SGY</summary>
-<p>દરરોજની નવી PM-SGY Excel અહીંથી પસંદ કરો. પહેલાં preview જુઓ, પછી GitHub Fine-grained Tokenથી publish કરો. માત્ર Bhavnagar Zoneના aggregate counts/capacity publish થશે; consumer name, number, mobile અથવા email publish નહીં થાય. Token આ browser sessionમાં જ વપરાય છે, સંગ્રહાતો નથી.</p>
-<div class="admin-grid"><div><label for="dailyExcel">Daily PM-SGY Excel Workbook (.xlsx)</label><input id="dailyExcel" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div><div><label for="dailyToken">GitHub Fine-grained Token</label><input id="dailyToken" type="password" autocomplete="off" placeholder="Paste your GitHub token here"></div></div>
+<details class="admin"><summary>Daily Excel Update — PMSG: MBY</summary>
+<p>દરરોજની નવી PMSG: MBY Excel અહીંથી પસંદ કરો. પહેલાં preview જુઓ, પછી GitHub Fine-grained Tokenથી publish કરો. માત્ર Bhavnagar Zoneના aggregate counts/capacity publish થશે; consumer name, number, mobile અથવા email publish નહીં થાય. Token આ browser sessionમાં જ વપરાય છે, સંગ્રહાતો નથી.</p>
+<div class="admin-grid"><div><label for="dailyExcel">Daily PMSG: MBY Excel Workbook (.xlsx)</label><input id="dailyExcel" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div><div><label for="dailyToken">GitHub Fine-grained Token</label><input id="dailyToken" type="password" autocomplete="off" placeholder="Paste your GitHub token here"></div></div>
 <div class="admin-actions"><button type="button" id="previewBtn">Read &amp; Preview Excel</button><button type="button" id="publishBtn" disabled>Upload &amp; Publish</button><span id="updateStatus" class="status">Choose today's Excel file to begin.</span></div>
-<div id="previewText" class="preview">No daily PM-SGY Excel selected yet.</div>
+<div id="previewText" class="preview">No daily PMSG: MBY Excel selected yet.</div>
 <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
 <h3 style="color:var(--navy);margin:0 0 8px">State Additional Subsidy — Daily Excel Update</h3>
 <p>નવી State Additional Subsidy Verification Pending Excel અહીં પસંદ કરો. Circle, Division અને Sub-Division summaryમાંથી ફક્ત Bhavnagar Zoneના aggregate counts publish થશે. Customer name, application number, consumer number, mobile અથવા email publish નહીં થાય.</p>
@@ -84,7 +84,7 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 <p>Token બનાવતી વખતે આ repository select કરો અને Contents permission Read and write આપો. Token કોઈને મોકલશો નહીં અને screenshotમાં ન બતાવશો. બંને reports એક જ PMSG:MBY dashboardમાં રહેશે.</p>
 </details>
 </main>
-<footer>Created by R B Baraiya | JE, Zonal Office, Bhavnagar • PM-SGY • Bhavnagar Zone only</footer>
+<footer>Created by R B Baraiya | JE, Zonal Office, Bhavnagar • PMSG: MBY • Bhavnagar Zone only</footer>
 <script>
 // Offline XLSX reader: reads standard .xlsx ZIP/XML files directly in the browser.
 const XLSX = {
