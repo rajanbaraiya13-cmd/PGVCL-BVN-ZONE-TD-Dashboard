@@ -157,7 +157,7 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 .admin-actions .status{flex:1;min-width:200px}
 .admin-card a{color:var(--blue);text-decoration:underline}
 @media(max-width:600px){.admin-grid{grid-template-columns:minmax(0,1fr)}.admin-actions{align-items:stretch}.admin-actions .refresh-btn{width:100%}}
-</style></head><body>
+.comp-age-note{display:block;font-size:10px;color:#64748b;font-weight:500;line-height:1.25;margin-top:2px}</style></head><body>
 <header><div class="pgvcl-brand-title" style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><svg viewBox="0 0 512 512" role="img" aria-label="PGVCL logo" style="width:60px;height:60px;flex:0 0 60px">
 <rect width="512" height="512" rx="110" fill="#7DB6D6"/>
 <path d="M168 90 H344 C387 90 422 125 422 168 V344 C422 387 387 422 344 422 H168 C125 422 90 387 90 344 V168 C90 125 125 90 168 90 Z" fill="#fff"/>
@@ -217,16 +217,18 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 <div class="two">
 <section class="card"><h2>Category-wise % T&D and MUS</h2><div class="scroll category-scroll"><table><thead><tr><th rowspan="2">Category</th><th rowspan="2">Fdrs</th><th colspan="4">% T&D</th><th colspan="4">MUS (Units)</th></tr><tr><th id="marMonthHead">Mar'26</th><th id="prevYearMonthHead">Oct-25</th><th id="curMonthHead">Oct-26</th><th>Incr</th><th>Mar'26</th><th>Oct-25</th><th id="curMusHead">Oct-26</th><th>Incr</th></tr></thead><tbody id="categoryRows"><tr><td colspan="10" class="empty">Upload Excel to view data</td></tr></tbody></table></div></section>
 <section class="card" id="compComparisonPanel">
- <h2 id="compTitle">COMP — Category-wise Comparison</h2>
+ <h2 id="compTitle">COMP — Category-wise Faulty Comparison</h2>
  <div class="hint" id="compStatus">Loading monthly COMP comparison data…</div>
+ <div class="hint" id="compAgeingNote">Ageing criteria as in the source COMP sheet: Mar'26 &gt;6 Month; Oct'26 &gt;6 Month for all categories except LTMD (&gt;1 Month).</div>
  <div class="scroll category-scroll" style="margin-top:10px">
   <table><thead><tr>
-   <th id="compEntityHead">Circle</th><th>Category</th><th>Ageing Criteria</th>
-   <th id="compBaseHead">Mar'26 Total</th><th id="compBaseAgeHead">Mar'26 Age</th>
-   <th id="compCurrentHead">Oct'26 Total</th><th id="compCurrentAgeHead">Oct'26 Age</th>
-   <th>Red % Total</th><th>Red % Ageing</th>
-  </tr></thead><tbody id="compRows"><tr><td colspan="9" class="empty">Loading COMP comparison data…</td></tr></tbody></table>
+   <th id="compEntityHead">Circle</th><th>Category</th>
+   <th id="compBaseHead">Mar'26 Total Faulty</th><th id="compBaseAgeHead">Mar'26 &gt;6 Month Faulty</th>
+   <th id="compCurrentHead">Oct'26 Total Faulty</th><th id="compCurrentAgeHead">Oct'26 Ageing Faulty*</th>
+   <th>Red % Total</th><th>Red % Ageing (&gt;6 Month)</th>
+  </tr></thead><tbody id="compRows"><tr><td colspan="8" class="empty">Loading COMP comparison data…</td></tr></tbody></table>
  </div>
+ <div class="hint">* Oct'26 LTMD ageing count uses &gt;1 Month; all other categories use &gt;6 Month. Red % columns are retained as shown in the source COMP sheet.</div>
 </section>
 <section class="card"><h2>Status of FLZ <small id="flzSnapshotLabel" style="font-size:11px;font-weight:normal;color:#64748b"></small></h2><div class="statgrid"><div class="stat"><span>Faulty</span><b id="sFaulty">—</b></div><div class="stat"><span>Lock</span><b id="sLock">—</b></div><div class="stat"><span>Zero</span><b id="sZero">—</b></div></div>
 <h2 id="topMusTitle">High MUS Loss Feeders – Highest Loss First</h2><div class="scroll top-scroll"><table><thead><tr><th>Rank</th><th id="topDivisionHead">Division</th><th id="topSdnHead">Sub-Division</th><th>Name of Feeder</th><th>Cat</th><th>MUS</th><th>T&D</th><th>FLZ %</th><th>Total Cons.</th><th>Total FLZ</th></tr></thead><tbody id="topRows"><tr><td colspan="10" class="empty">No data</td></tr></tbody></table></div></section>
@@ -393,25 +395,26 @@ function compEntitySelection(){
 function renderCompComparison(){
  if(!compData){
   $('compStatus').textContent='Monthly COMP data is not available yet. Upload the COMP workbook in Admin Data Update.';
-  $('compRows').innerHTML='<tr><td colspan="9" class="empty">COMP comparison data not available</td></tr>';return;
+  $('compRows').innerHTML='<tr><td colspan="8" class="empty">COMP comparison data not available</td></tr>';return;
  }
  const selection=compEntitySelection(),c=$('circle').value,d=$('division').value,s=$('sdn').value;
  const circleLabel=c==='__ZONE__'?'Bhavnagar Zone':(CIRCLE_NAMES[c]||c);
  $('compTitle').textContent='COMP — '+selection.level+'-wise Category Comparison';
  $('compEntityHead').textContent=selection.level;
- $('compBaseHead').textContent=compData.basePeriod+' Total';
- $('compBaseAgeHead').textContent=compData.basePeriod+' Age';
- $('compCurrentHead').textContent=compData.currentPeriod+' Total';
- $('compCurrentAgeHead').textContent=compData.currentPeriod+' Age';
+ $('compBaseHead').textContent=compData.basePeriod+' Total Faulty';
+ $('compBaseAgeHead').textContent=compData.basePeriod+" Ageing Faulty ("+'>6 Month'+')';
+ $('compCurrentHead').textContent=compData.currentPeriod+' Total Faulty';
+ $('compCurrentAgeHead').textContent=compData.currentPeriod+' Ageing Faulty*';
+ $('compAgeingNote').textContent="Ageing criteria as in source COMP sheet: "+compData.basePeriod+" >6 Month for all categories; "+compData.currentPeriod+" >6 Month for all categories except LTMD (>1 Month).";
  let context='Showing '+selection.level+'-wise data';
  if(s)context+=' for '+s;else if(d)context+=' for '+(DIVISION_NAMES[d]||d);else if(c&&c!=='__ZONE__')context+=' for '+circleLabel;else context+=' for Bhavnagar Zone';
  $('compStatus').textContent=context+' • '+compData.basePeriod+' vs '+compData.currentPeriod+' • Source: '+(compData.sourceFile||'COMP Excel')+' • Updated '+new Date(compData.updatedAt).toLocaleString('en-IN');
- if(!selection.items.length){$('compRows').innerHTML='<tr><td colspan="9" class="empty">No COMP rows found for the selected Circle / Division / Sub-Division.</td></tr>';return;}
+ if(!selection.items.length){$('compRows').innerHTML='<tr><td colspan="8" class="empty">No COMP rows found for the selected Circle / Division / Sub-Division.</td></tr>';return;}
  const entityName=x=>selection.level==='Circle'?(CIRCLE_NAMES[x.circle]||x.circle):selection.level==='Division'?(DIVISION_NAMES[x.division]||x.division):x.subDivision;
  const sorted=[...selection.items].sort((a,b)=>String(entityName(a)).localeCompare(String(entityName(b)),undefined,{numeric:true}));
  $('compRows').innerHTML=sorted.flatMap(item=>(item.categories||[]).map(cat=>{
-  const age=(cat.oldAgeLabel||'>6 Month')+' / '+(cat.currentAgeLabel||'>6 Month')+' / '+(cat.redAgeLabel||'>6 Month');
-  return '<tr><td><b>'+E(entityName(item))+'</b></td><td>'+E(cat.name)+'</td><td>'+E(age)+'</td><td class="num">'+compDisplayNumber(cat.oldTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.oldAge,false)+'</td><td class="num">'+compDisplayNumber(cat.currentTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.currentAge,false)+'</td><td class="num">'+compDisplayNumber(cat.redTotal,true)+'</td><td class="num">'+compDisplayNumber(cat.redAge,true)+'</td></tr>';
+  const categoryLabel=cat.name==='LTMD'?'LTMD <small class="comp-age-note">(Oct >1 Month)</small>':E(cat.name);
+  return '<tr><td><b>'+E(entityName(item))+'</b></td><td>'+categoryLabel+'</td><td class="num">'+compDisplayNumber(cat.oldTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.oldAge,false)+'</td><td class="num">'+compDisplayNumber(cat.currentTotal,false)+'</td><td class="num">'+compDisplayNumber(cat.currentAge,false)+'</td><td class="num">'+compDisplayNumber(cat.redTotal,true)+'</td><td class="num">'+compDisplayNumber(cat.redAge,true)+'</td></tr>';
  })).join('');
 }
 function normalizeCompPayload(raw){
@@ -446,7 +449,7 @@ async function loadCompComparisonData(){
   renderCompComparison();
  }catch(err){
   compData=null;$('compStatus').textContent='COMP comparison could not load: '+err.message;
-  $('compRows').innerHTML='<tr><td colspan="9" class="empty">Upload a valid monthly COMP workbook in Admin Data Update.</td></tr>';
+  $('compRows').innerHTML='<tr><td colspan="8" class="empty">Upload a valid monthly COMP workbook in Admin Data Update.</td></tr>';
  }
 }
 
