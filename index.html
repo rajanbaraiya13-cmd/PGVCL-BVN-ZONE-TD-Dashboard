@@ -157,7 +157,7 @@ canvas{display:block;width:100%;height:100%;max-width:100%}
 .admin-actions .status{flex:1;min-width:200px}
 .admin-card a{color:var(--blue);text-decoration:underline}
 @media(max-width:600px){.admin-grid{grid-template-columns:minmax(0,1fr)}.admin-actions{align-items:stretch}.admin-actions .refresh-btn{width:100%}}
-.comp-age-note{display:block;font-size:10px;color:#64748b;font-weight:500;line-height:1.25;margin-top:2px}.comp-horizontal-table{min-width:1180px;width:max-content;table-layout:auto}.comp-horizontal-table thead th{text-align:center;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;line-height:1.15;padding:5px 6px;max-width:82px}.comp-horizontal-table thead th:first-child{min-width:95px;max-width:130px}.comp-horizontal-table tbody td{white-space:nowrap;padding:5px 6px}.comp-horizontal-table thead tr:first-child th{background:#e7edf3;font-weight:800}.comp-horizontal-table thead tr:nth-child(2) th{background:#f3f6f9;font-size:10px;min-width:54px}</style></head><body>
+.comp-age-note{display:block;font-size:10px;color:#64748b;font-weight:500;line-height:1.25;margin-top:2px}.comp-horizontal-table{min-width:1180px;width:max-content;table-layout:auto}.comp-horizontal-table thead th{text-align:center;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;line-height:1.15;padding:5px 6px;max-width:82px}.comp-horizontal-table thead th:first-child{min-width:95px;max-width:130px}.comp-horizontal-table tbody td{white-space:nowrap;padding:5px 6px}.comp-horizontal-table thead tr:first-child th{background:#e7edf3;font-weight:800}.comp-horizontal-table thead tr:nth-child(2) th{background:#f3f6f9;font-size:10px;min-width:54px}.comp-horizontal-table tbody tr.comp-zone-total td{font-weight:900;background:#e7edf3;color:#173b57;border-top:2px solid #9aafc1;border-bottom:2px solid #9aafc1}</style></head><body>
 <header><div class="pgvcl-brand-title" style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><svg viewBox="0 0 512 512" role="img" aria-label="PGVCL logo" style="width:60px;height:60px;flex:0 0 60px">
 <rect width="512" height="512" rx="110" fill="#7DB6D6"/>
 <path d="M168 90 H344 C387 90 422 125 422 168 V344 C422 387 387 422 344 422 H168 C125 422 90 387 90 344 V168 C90 125 125 90 168 90 Z" fill="#fff"/>
@@ -411,13 +411,28 @@ function renderCompComparison(){
  }
  const entityName=x=>selection.level==='Circle'?(CIRCLE_NAMES[x.circle]||x.circle):selection.level==='Division'?(DIVISION_NAMES[x.division]||x.division):x.subDivision;
  const sorted=[...selection.items].sort((a,b)=>String(entityName(a)).localeCompare(String(entityName(b)),undefined,{numeric:true}));
- $('compRows').innerHTML=sorted.map(item=>{
+ const rowsHtml=sorted.map(item=>{
   const byName=new Map((item.categories||[]).map(cat=>[cat.name,cat]));
   return '<tr><td><b>'+E(entityName(item))+'</b></td>'+names.map(name=>{
    const cat=byName.get(name);
    return '<td class="num">'+compDisplayNumber(cat?.currentTotal,false)+'</td><td class="num">'+compDisplayNumber(cat?.currentAge,false)+'</td>';
   }).join('')+'</tr>';
  }).join('');
+ let zoneTotalHtml='';
+ if(selection.level==='Circle'&&selection.items.length===4){
+  zoneTotalHtml='<tr class="comp-zone-total"><td><b>Bhavnagar Zone Total</b></td>'+names.map(name=>{
+   const total=selection.items.reduce((sum,item)=>{
+    const cat=(item.categories||[]).find(x=>x.name===name);
+    const n=Number(cat?.currentTotal);return sum+(Number.isFinite(n)?n:0);
+   },0);
+   const age=selection.items.reduce((sum,item)=>{
+    const cat=(item.categories||[]).find(x=>x.name===name);
+    const n=Number(cat?.currentAge);return sum+(Number.isFinite(n)?n:0);
+   },0);
+   return '<td class="num"><b>'+compDisplayNumber(total,false)+'</b></td><td class="num"><b>'+compDisplayNumber(age,false)+'</b></td>';
+  }).join('')+'</tr>';
+ }
+ $('compRows').innerHTML=rowsHtml+zoneTotalHtml;
 }
 
 function normalizeCompPayload(raw){
